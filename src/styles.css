@@ -1,0 +1,51 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color: #f2efea;
+  background: #171717;
+  font-family: Inter, Geist, ui-sans-serif, system-ui, sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background:
+    radial-gradient(circle at 18% 0%, rgba(199, 107, 50, 0.16), transparent 30rem),
+    linear-gradient(135deg, #171717 0%, #1d1b19 52%, #171717 100%);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+}
+
+@layer components {
+  .forge-panel {
+    @apply rounded-lg border border-forge-coal bg-forge-iron/90 shadow-ember;
+  }
+
+  .forge-button-primary {
+    @apply inline-flex items-center justify-center rounded-md bg-forge-copper px-4 py-2 text-sm font-semibold text-forge-ash transition hover:bg-forge-ember hover:text-forge-black focus:outline-none focus:ring-2 focus:ring-forge-ember focus:ring-offset-2 focus:ring-offset-forge-black;
+  }
+
+  .forge-button-secondary {
+    @apply inline-flex items-center justify-center rounded-md border border-forge-coal px-4 py-2 text-sm font-semibold text-forge-ash transition hover:border-forge-ember hover:text-forge-ember focus:outline-none focus:ring-2 focus:ring-forge-ember focus:ring-offset-2 focus:ring-offset-forge-black;
+  }
+}

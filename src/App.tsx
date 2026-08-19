@@ -1,0 +1,20 @@
+import { Navigate, Route, Routes } from "react-router-dom";
+import { AppShell } from "./components/AppShell";
+import { AuthPage } from "./routes/AuthPage";
+import { DashboardPage } from "./routes/DashboardPage";
+import { FocusPage } from "./routes/FocusPage";
+import { ReportPage } from "./routes/ReportPage";
+
+export default function App() {
+  return (
+    <Routes>
+      <Route element={<AppShell />}>
+        <Route index element={<Navigate to="/dashboard" replace />} />
+        <Route path="/auth" element={<AuthPage />} />
+        <Route path="/dashboard" element={<DashboardPage />} />
+        <Route path="/focus" element={<FocusPage />} />
+        <Route path="/report" element={<ReportPage />} />
+      </Route>
+    </Routes>
+  );
+}
