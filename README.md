@@ -19,11 +19,17 @@ Planned AWS architecture is documented in [docs](C:/Users/UMAR/OneDrive/Desktop/
 ```text
 backend/          Serverless backend placeholder
 docs/             Product, architecture, data, AI, and UX source of truth
+frontend/         React, Vite, TypeScript, and Tailwind application
 infrastructure/   AWS infrastructure placeholder
-src/              React frontend
 ```
 
 ## Local Setup
+
+Change into the frontend app:
+
+```bash
+cd frontend
+```
 
 Install dependencies:
 
