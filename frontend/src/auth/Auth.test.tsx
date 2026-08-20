@@ -341,8 +341,7 @@ describe("Cognito Authentication End-to-End Verification", () => {
       );
 
       await waitFor(() => {
-        expect(screen.getByRole("heading", { name: /daily insight placeholder/i })).toBeInTheDocument();
-        expect(screen.getByRole("heading", { name: "Observed pattern" })).toBeInTheDocument();
+        expect(screen.getByRole("heading", { name: /productivity analysis/i })).toBeInTheDocument();
       });
     });
 
@@ -359,7 +358,7 @@ describe("Cognito Authentication End-to-End Verification", () => {
 
       await waitFor(() => {
         expect(screen.getByRole("heading", { name: /sign in to focusforge/i })).toBeInTheDocument();
-        expect(screen.queryByRole("heading", { name: "Observed pattern" })).not.toBeInTheDocument();
+        expect(screen.queryByRole("heading", { name: /productivity analysis/i })).not.toBeInTheDocument();
       });
     });
   });
@@ -415,7 +414,7 @@ describe("Cognito Authentication End-to-End Verification", () => {
 
       // Destination /report should be rendered
       await waitFor(() => {
-        expect(screen.getByRole("heading", { name: /daily insight placeholder/i })).toBeInTheDocument();
+        expect(screen.getByRole("heading", { name: /productivity analysis/i })).toBeInTheDocument();
       });
     });
   });

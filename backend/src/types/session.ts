@@ -10,6 +10,8 @@ export interface FocusSession {
   endedAt?: string;
   pausedAt?: string;
   totalPausedSeconds: number;
+  /** Number of times the session was paused. Defaults to 0 for records predating Phase 5. */
+  pauseCount: number;
   status: SessionStatus;
   createdAt: string;
   updatedAt: string;

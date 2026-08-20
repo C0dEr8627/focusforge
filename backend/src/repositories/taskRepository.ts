@@ -23,6 +23,7 @@ export function formatTaskFromItem(item: Record<string, any>): Task {
     aiEstimatedMinutes: item.aiEstimatedMinutes,
     aiReasoning: item.aiReasoning,
     userAdjustedEstimate: item.userAdjustedEstimate,
+    completedAt: item.completedAt || undefined,
     createdAt: item.createdAt,
     updatedAt: item.updatedAt,
   };
@@ -135,6 +136,16 @@ export async function updateTask(
     updateExpressions.push("#status = :status");
     expressionAttributeNames["#status"] = "status";
     expressionAttributeValues[":status"] = input.status;
+
+    // Set completedAt when transitioning to Completed; clear it on any other status
+    if (input.status === "Completed") {
+      updateExpressions.push("completedAt = :completedAt");
+      expressionAttributeValues[":completedAt"] = new Date().toISOString();
+    } else if (existing.completedAt) {
+      // Task moved away from Completed — clear completedAt
+      updateExpressions.push("completedAt = :completedAtNull");
+      expressionAttributeValues[":completedAtNull"] = null;
+    }
   }
 
   if (input.userAdjustedEstimate !== undefined) {

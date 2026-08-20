@@ -209,3 +209,53 @@ export async function fetchUserSessions(status?: string): Promise<import("../typ
   const data = await response.json();
   return data.sessions || [];
 }
+
+// ---------------------------------------------------------------------------
+// Slag Report API
+// ---------------------------------------------------------------------------
+
+export async function generateDailyReport(
+  date: string,
+  timezone: string,
+): Promise<import("../types/domain").SlagReport> {
+  const headers = await getAuthHeaders();
+  const response = await fetch(`${API_BASE_URL}/reports/daily`, {
+    method: "POST",
+    headers,
+    body: JSON.stringify({ date, timezone }),
+  });
+
+  if (!response.ok) {
+    const errorBody = await response.json().catch(() => ({}));
+    throw new Error(
+      errorBody.message || `Failed to generate report (HTTP ${response.status})`,
+    );
+  }
+
+  const data = await response.json();
+  return data.report;
+}
+
+export async function fetchDailyReport(
+  date: string,
+): Promise<import("../types/domain").SlagReport | null> {
+  const headers = await getAuthHeaders();
+  const response = await fetch(`${API_BASE_URL}/reports/daily/${encodeURIComponent(date)}`, {
+    method: "GET",
+    headers,
+  });
+
+  if (response.status === 404) {
+    return null;
+  }
+
+  if (!response.ok) {
+    const errorBody = await response.json().catch(() => ({}));
+    throw new Error(
+      errorBody.message || `Failed to fetch report (HTTP ${response.status})`,
+    );
+  }
+
+  const data = await response.json();
+  return data.report;
+}

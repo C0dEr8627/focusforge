@@ -20,6 +20,7 @@ export function formatSessionFromItem(item: Record<string, any>): FocusSession {
     endedAt: item.endedAt || undefined,
     pausedAt: item.pausedAt || undefined,
     totalPausedSeconds: Number(item.totalPausedSeconds) || 0,
+    pauseCount: Number(item.pauseCount) || 0,
     status: item.status as SessionStatus,
     createdAt: item.createdAt,
     updatedAt: item.updatedAt,
@@ -63,6 +64,7 @@ export async function createSession(
     actualMinutes: 0,
     startedAt: now,
     totalPausedSeconds: 0,
+    pauseCount: 0,
     status: "ACTIVE",
     createdAt: now,
     updatedAt: now,
@@ -162,6 +164,7 @@ export async function updateSessionState(
   let nextTotalPausedSeconds = session.totalPausedSeconds;
   let nextEndedAt: string | null = session.endedAt || null;
   let nextActualMinutes = session.actualMinutes;
+  let nextPauseCount = session.pauseCount;
 
   if (action === "pause") {
     if (session.status !== "ACTIVE") {
@@ -173,6 +176,7 @@ export async function updateSessionState(
     }
     nextStatus = "PAUSED";
     nextPausedAt = nowIso;
+    nextPauseCount += 1;
   } else if (action === "resume") {
     if (session.status !== "PAUSED") {
       return {
@@ -226,7 +230,7 @@ export async function updateSessionState(
         SK: `SESSION#${sessionId}`,
       },
       UpdateExpression:
-        "SET #status = :status, pausedAt = :pausedAt, totalPausedSeconds = :totalPausedSeconds, endedAt = :endedAt, actualMinutes = :actualMinutes, updatedAt = :updatedAt",
+        "SET #status = :status, pausedAt = :pausedAt, totalPausedSeconds = :totalPausedSeconds, endedAt = :endedAt, actualMinutes = :actualMinutes, pauseCount = :pauseCount, updatedAt = :updatedAt",
       ExpressionAttributeNames: {
         "#status": "status",
       },
@@ -236,6 +240,7 @@ export async function updateSessionState(
         ":totalPausedSeconds": nextTotalPausedSeconds,
         ":endedAt": nextEndedAt,
         ":actualMinutes": nextActualMinutes,
+        ":pauseCount": nextPauseCount,
         ":updatedAt": nowIso,
       },
       ReturnValues: "ALL_NEW",

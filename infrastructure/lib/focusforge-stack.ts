@@ -84,7 +84,7 @@ export class FocusForgeStack extends Stack {
         handler: "handler",
         runtime: lambda.Runtime.NODEJS_20_X,
         memorySize: 256,
-        timeout: Duration.seconds(15),
+        timeout: Duration.seconds(29),
         environment: {
           TABLE_NAME: table.tableName,
           AWS_NODEJS_CONNECTION_REUSE_ENABLED: "1",
@@ -211,6 +211,27 @@ export class FocusForgeStack extends Stack {
 
     // PATCH /sessions/{sessionId}
     singleSessionResource.addMethod("PATCH", taskIntegration, {
+      authorizer,
+      authorizationType: apigw.AuthorizationType.COGNITO,
+    });
+
+    // /reports
+    const reportsResource = api.root.addResource("reports");
+
+    // /reports/daily
+    const reportsDailyResource = reportsResource.addResource("daily");
+
+    // POST /reports/daily
+    reportsDailyResource.addMethod("POST", taskIntegration, {
+      authorizer,
+      authorizationType: apigw.AuthorizationType.COGNITO,
+    });
+
+    // /reports/daily/{date}
+    const reportsDailyDateResource = reportsDailyResource.addResource("{date}");
+
+    // GET /reports/daily/{date}
+    reportsDailyDateResource.addMethod("GET", taskIntegration, {
       authorizer,
       authorizationType: apigw.AuthorizationType.COGNITO,
     });

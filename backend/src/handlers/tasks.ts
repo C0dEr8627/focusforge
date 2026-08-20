@@ -2,6 +2,8 @@ import type { APIGatewayProxyEvent, APIGatewayProxyResult } from "aws-lambda";
 import { getUserIdFromEvent } from "../lib/auth";
 import { analyzeTaskWithBedrock } from "../lib/bedrock";
 import { createResponse } from "../lib/response";
+import { aggregateMetrics, buildEvidenceNotes } from "../lib/analytics";
+import { generateSlagReportWithBedrock } from "../lib/slagReport";
 import {
   createSession,
   getSession,
@@ -16,8 +18,14 @@ import {
   listTasks,
   updateTask,
 } from "../repositories/taskRepository";
+import {
+  checkRegenerationThrottle,
+  getReport,
+  saveReport,
+} from "../repositories/reportRepository";
 import type { SessionAction, SessionStatus } from "../types/session";
 import type { CreateTaskInput, TaskStatus, UpdateTaskInput } from "../types/task";
+import type { GenerateReportInput } from "../types/report";
 
 const VALID_STATUSES: TaskStatus[] = [
   "Raw",
@@ -150,12 +158,155 @@ export async function handler(event: APIGatewayProxyEvent): Promise<APIGatewayPr
 
   const taskId = event.pathParameters?.taskId;
   const sessionId = event.pathParameters?.sessionId;
+  const reportDate = event.pathParameters?.date;
   const method = event.httpMethod.toUpperCase();
   const path = event.path;
   const isAnalyzeRoute = path.endsWith("/analyze");
   const isSessionsSubRoute = path.includes("/sessions");
+  const isReportsRoute = path.startsWith("/reports");
 
   try {
+    // ----------------------------------------------------
+    // REPORT ROUTES
+    // ----------------------------------------------------
+
+    // POST /reports/daily — generate (or regenerate) a daily report
+    if (method === "POST" && path === "/reports/daily") {
+      let input: GenerateReportInput;
+      try {
+        const body = event.body ? JSON.parse(event.body) : {};
+        if (!body.date || typeof body.date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(body.date)) {
+          return createResponse(400, {
+            message: "Field 'date' is required and must be in YYYY-MM-DD format",
+          });
+        }
+        if (!body.timezone || typeof body.timezone !== "string") {
+          return createResponse(400, {
+            message: "Field 'timezone' is required (IANA timezone string, e.g. 'Asia/Kolkata')",
+          });
+        }
+        input = { date: body.date, timezone: body.timezone };
+      } catch {
+        return createResponse(400, { message: "Invalid JSON in request body" });
+      }
+
+      // Throttle check
+      const existing = await getReport(userId, input.date);
+      const throttle = checkRegenerationThrottle(existing);
+      if (!throttle.allowed) {
+        return createResponse(429, {
+          message: `Report regeneration limit reached. Retry in ${throttle.retryAfterSeconds} seconds.`,
+          retryAfterSeconds: throttle.retryAfterSeconds,
+        });
+      }
+
+      // Load all user data
+      const [allTasks, allSessions] = await Promise.all([
+        listTasks(userId),
+        listUserSessions(userId),
+      ]);
+
+      // Calculate deterministic metrics
+      const metrics = aggregateMetrics(input.date, input.timezone, allTasks, allSessions);
+
+      // Decide whether to call Bedrock
+      const hasActivity =
+        metrics.forgeOutput.tasksCompleted > 0 ||
+        metrics.forgeOutput.completedSessions > 0 ||
+        metrics.forgeOutput.tasksPlanned > 0;
+
+      let aiOutput = null;
+      let aiStatus: "COMPLETED" | "FAILED" | "SKIPPED" = "SKIPPED";
+
+      if (hasActivity) {
+        const evidenceNotes = buildEvidenceNotes(metrics);
+        const aiResult = await generateSlagReportWithBedrock(metrics, evidenceNotes);
+        if (aiResult.success) {
+          aiOutput = aiResult.data;
+          aiStatus = "COMPLETED";
+        } else {
+          console.warn("Slag Report Bedrock failed:", aiResult.error);
+          aiStatus = "FAILED";
+        }
+      }
+
+      const report = await saveReport(
+        userId,
+        input.date,
+        input.timezone,
+        metrics,
+        aiOutput,
+        aiStatus,
+        existing,
+      );
+
+      return createResponse(200, { report });
+    }
+
+    // GET /reports/daily/{date} — retrieve cached report (or force regenerate with ?force=true)
+    if (method === "GET" && isReportsRoute && reportDate) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(reportDate)) {
+        return createResponse(400, {
+          message: "Date path parameter must be in YYYY-MM-DD format",
+        });
+      }
+
+      const forceRegen = event.queryStringParameters?.force === "true";
+
+      const existing = await getReport(userId, reportDate);
+
+      if (!forceRegen && existing) {
+        return createResponse(200, { report: existing });
+      }
+
+      if (forceRegen) {
+        const throttle = checkRegenerationThrottle(existing);
+        if (!throttle.allowed) {
+          return createResponse(429, {
+            message: `Report regeneration limit reached. Retry in ${throttle.retryAfterSeconds} seconds.`,
+            retryAfterSeconds: throttle.retryAfterSeconds,
+          });
+        }
+      }
+
+      if (!existing && !forceRegen) {
+        return createResponse(404, {
+          message: `No report found for date: ${reportDate}. POST /reports/daily to generate one.`,
+        });
+      }
+
+      // Force regeneration path — need timezone from existing report or default
+      const timezone = existing?.timezone ?? "UTC";
+      const [allTasks, allSessions] = await Promise.all([
+        listTasks(userId),
+        listUserSessions(userId),
+      ]);
+
+      const metrics = aggregateMetrics(reportDate, timezone, allTasks, allSessions);
+
+      const hasActivity =
+        metrics.forgeOutput.tasksCompleted > 0 ||
+        metrics.forgeOutput.completedSessions > 0 ||
+        metrics.forgeOutput.tasksPlanned > 0;
+
+      let aiOutput = null;
+      let aiStatus: "COMPLETED" | "FAILED" | "SKIPPED" = "SKIPPED";
+
+      if (hasActivity) {
+        const evidenceNotes = buildEvidenceNotes(metrics);
+        const aiResult = await generateSlagReportWithBedrock(metrics, evidenceNotes);
+        if (aiResult.success) {
+          aiOutput = aiResult.data;
+          aiStatus = "COMPLETED";
+        } else {
+          console.warn("Slag Report force-regen Bedrock failed:", aiResult.error);
+          aiStatus = "FAILED";
+        }
+      }
+
+      const report = await saveReport(userId, reportDate, timezone, metrics, aiOutput, aiStatus, existing);
+      return createResponse(200, { report });
+    }
     // ----------------------------------------------------
     // SESSION ROUTES
     // ----------------------------------------------------
@@ -271,7 +422,7 @@ export async function handler(event: APIGatewayProxyEvent): Promise<APIGatewayPr
     }
 
     // POST /tasks (Create Task with Bedrock Analysis)
-    if (method === "POST" && !taskId && !path.startsWith("/sessions")) {
+    if (method === "POST" && !taskId && !path.startsWith("/sessions") && !isReportsRoute) {
       let body: unknown;
       try {
         body = event.body ? JSON.parse(event.body) : null;
@@ -314,7 +465,7 @@ export async function handler(event: APIGatewayProxyEvent): Promise<APIGatewayPr
     }
 
     // GET /tasks (List Tasks)
-    if (method === "GET" && !taskId && !path.startsWith("/sessions")) {
+    if (method === "GET" && !taskId && !path.startsWith("/sessions") && !isReportsRoute) {
       const tasks = await listTasks(userId);
       return createResponse(200, { tasks });
     }

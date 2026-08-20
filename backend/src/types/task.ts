@@ -21,6 +21,8 @@ export interface Task {
   aiEstimatedMinutes?: number;
   aiReasoning?: string;
   userAdjustedEstimate?: number;
+  /** Set when task status is explicitly changed to "Completed". Authoritative for deadline analysis. */
+  completedAt?: string;
   createdAt: string;
   updatedAt: string;
 }
