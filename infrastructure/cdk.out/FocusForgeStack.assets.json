@@ -1,0 +1,36 @@
+{
+  "version": "54.0.0",
+  "files": {
+    "6dbbb3c6469e5ec190a1acc2c4051e908c040a5edee84184f6fd686355735f77": {
+      "displayName": "FocusForgeTaskHandler/Code",
+      "source": {
+        "path": "asset.6dbbb3c6469e5ec190a1acc2c4051e908c040a5edee84184f6fd686355735f77",
+        "packaging": "zip"
+      },
+      "destinations": {
+        "161086579147-ap-south-1-ae283f6d": {
+          "bucketName": "cdk-hnb659fds-assets-161086579147-ap-south-1",
+          "objectKey": "6dbbb3c6469e5ec190a1acc2c4051e908c040a5edee84184f6fd686355735f77.zip",
+          "region": "ap-south-1",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::161086579147:role/cdk-hnb659fds-file-publishing-role-161086579147-ap-south-1"
+        }
+      }
+    },
+    "cadf9d6f20870a5d4eb2c16be6ac029822e58fd997814d5cd7fc492c60b9f93f": {
+      "displayName": "FocusForgeStack Template",
+      "source": {
+        "path": "FocusForgeStack.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "161086579147-ap-south-1-641e674b": {
+          "bucketName": "cdk-hnb659fds-assets-161086579147-ap-south-1",
+          "objectKey": "cadf9d6f20870a5d4eb2c16be6ac029822e58fd997814d5cd7fc492c60b9f93f.json",
+          "region": "ap-south-1",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::161086579147:role/cdk-hnb659fds-file-publishing-role-161086579147-ap-south-1"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}

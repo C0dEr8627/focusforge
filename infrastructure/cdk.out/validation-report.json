@@ -1,0 +1,41 @@
+{
+  "version": "54.0.0",
+  "title": "Validation Report",
+  "pluginReports": [
+    {
+      "pluginName": "CloudFormation Validate",
+      "pluginVersion": "1.7.0",
+      "conclusion": "success",
+      "violations": [
+        {
+          "ruleName": "W2531",
+          "description": "Runtime: Runtime 'nodejs20.x' was deprecated on '2026-04-30'. Creation was disabled on '2027-02-01' and update on '2027-03-03'. Please consider updating to 'nodejs24.x'",
+          "severity": "warning",
+          "ruleMetadata": {
+            "category": "Deprecation"
+          },
+          "violatingConstructs": [
+            {
+              "constructPath": "FocusForgeStack/FocusForgeTaskHandler/Resource",
+              "constructFqn": "aws-cdk-lib.aws_lambda.CfnFunction",
+              "libraryVersion": "2.266.0",
+              "cloudFormationResource": {
+                "templatePath": "FocusForgeStack.template.json",
+                "logicalId": "FocusForgeTaskHandler89E46C6B",
+                "propertyPaths": [
+                  "Properties.Runtime"
+                ]
+              },
+              "stackTraces": [
+                "...new NodejsFunction in aws-cdk-lib...",
+                "new FocusForgeStack (C:\\Users\\UMAR\\OneDrive\\Desktop\\focusforge\\infrastructure\\lib\\focusforge-stack.ts:76:25)",
+                "<anonymous> (C:\\Users\\UMAR\\OneDrive\\Desktop\\focusforge\\infrastructure\\bin\\focusforge-infra.ts:14:1)",
+                "...node internals, ts-node, ts-node..."
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

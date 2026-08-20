@@ -1,4 +1,5 @@
 import { Navigate, Route, Routes } from "react-router-dom";
+import { ProtectedRoute, PublicOnlyRoute } from "./auth/AuthRoutes";
 import { AppShell } from "./components/AppShell";
 import { AuthPage } from "./routes/AuthPage";
 import { DashboardPage } from "./routes/DashboardPage";
@@ -10,10 +11,14 @@ export default function App() {
     <Routes>
       <Route element={<AppShell />}>
         <Route index element={<Navigate to="/dashboard" replace />} />
-        <Route path="/auth" element={<AuthPage />} />
-        <Route path="/dashboard" element={<DashboardPage />} />
-        <Route path="/focus" element={<FocusPage />} />
-        <Route path="/report" element={<ReportPage />} />
+        <Route element={<PublicOnlyRoute />}>
+          <Route path="/auth" element={<AuthPage />} />
+        </Route>
+        <Route element={<ProtectedRoute />}>
+          <Route path="/dashboard" element={<DashboardPage />} />
+          <Route path="/focus" element={<FocusPage />} />
+          <Route path="/report" element={<ReportPage />} />
+        </Route>
       </Route>
     </Routes>
   );

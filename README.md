@@ -37,6 +37,20 @@ Install dependencies:
 npm install
 ```
 
+Create a local environment file:
+
+```bash
+cp .env.example .env.local
+```
+
+Set these non-secret Cognito values in `.env.local`:
+
+```text
+VITE_AWS_REGION=us-east-1
+VITE_COGNITO_USER_POOL_ID=your-user-pool-id
+VITE_COGNITO_USER_POOL_CLIENT_ID=your-public-app-client-id
+```
+
 Start the local dev server:
 
 ```bash
@@ -58,4 +72,4 @@ npm run build
 
 ## MVP Boundary
 
-The scaffold does not connect Cognito, API Gateway, Lambda, DynamoDB, Bedrock, AppSync, S3, Amplify, or CloudFront yet. Those integrations should be added incrementally after the local foundation is stable.
+The frontend now integrates Amazon Cognito authentication only. It does not connect API Gateway, Lambda, DynamoDB, Bedrock, AppSync, S3, Amplify hosting, or CloudFront yet. Those integrations should be added incrementally after authentication is stable.

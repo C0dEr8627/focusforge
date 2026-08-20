@@ -1,0 +1,1319 @@
+{
+ "Description": "FocusForge Serverless Infrastructure: DynamoDB, Lambda, API Gateway with Cognito Authorizer",
+ "Resources": {
+  "FocusForgeTableF50F2F4E": {
+   "Type": "AWS::DynamoDB::Table",
+   "Properties": {
+    "AttributeDefinitions": [
+     {
+      "AttributeName": "PK",
+      "AttributeType": "S"
+     },
+     {
+      "AttributeName": "SK",
+      "AttributeType": "S"
+     }
+    ],
+    "BillingMode": "PAY_PER_REQUEST",
+    "KeySchema": [
+     {
+      "AttributeName": "PK",
+      "KeyType": "HASH"
+     },
+     {
+      "AttributeName": "SK",
+      "KeyType": "RANGE"
+     }
+    ],
+    "PointInTimeRecoverySpecification": {
+     "PointInTimeRecoveryEnabled": false
+    },
+    "TableName": "FocusForgeTable"
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete",
+   "Metadata": {
+    "aws:cdk:path": "FocusForgeStack/FocusForgeTable/Resource"
+   }
+  },
+  "FocusForgeCognitoAuthorizer0C30FDFF": {
+   "Type": "AWS::ApiGateway::Authorizer",
+   "Properties": {
+    "IdentitySource": "method.request.header.Authorization",
+    "Name": "FocusForgeCognitoAuthorizer",
+    "ProviderARNs": [
+     "arn:aws:cognito-idp:ap-south-1:161086579147:userpool/ap-south-1_l7Icx8nhX"
+    ],
+    "RestApiId": {
+     "Ref": "FocusForgeApi0F178E87"
+    },
+    "Type": "COGNITO_USER_POOLS"
+   },
+   "Metadata": {
+    "aws:cdk:path": "FocusForgeStack/FocusForgeCognitoAuthorizer/Resource"
+   }
+  },
+  "FocusForgeTaskLogGroupE3830ED1": {
+   "Type": "AWS::Logs::LogGroup",
+   "Properties": {
+    "LogGroupName": "/aws/lambda/FocusForgeTaskHandler",
+    "RetentionInDays": 14
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete",
+   "Metadata": {
+    "aws:cdk:path": "FocusForgeStack/FocusForgeTaskLogGroup/Resource"
+   }
+  },
+  "FocusForgeTaskHandlerServiceRoleDAEEFC9F": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+       ]
+      ]
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "FocusForgeStack/FocusForgeTaskHandler/ServiceRole/Resource"
+   }
+  },
+  "FocusForgeTaskHandlerServiceRoleDefaultPolicy4AE28A27": {
+   "Type": "AWS::IAM::Policy",
+   "Properties": {
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": [
+        "dynamodb:BatchGetItem",
+        "dynamodb:Query",
+        "dynamodb:GetItem",
+        "dynamodb:Scan",
+        "dynamodb:ConditionCheckItem",
+        "dynamodb:BatchWriteItem",
+        "dynamodb:PutItem",
+        "dynamodb:UpdateItem",
+        "dynamodb:DeleteItem",
+        "dynamodb:DescribeTable"
+       ],
+       "Effect": "Allow",
+       "Resource": [
+        {
+         "Fn::GetAtt": [
+          "FocusForgeTableF50F2F4E",
+          "Arn"
+         ]
+        }
+       ]
+      },
+      {
+       "Action": [
+        "dynamodb:GetRecords",
+        "dynamodb:GetShardIterator"
+       ],
+       "Effect": "Allow",
+       "Resource": [
+        {
+         "Fn::GetAtt": [
+          "FocusForgeTableF50F2F4E",
+          "Arn"
+         ]
+        }
+       ]
+      },
+      {
+       "Action": "bedrock:InvokeModel",
+       "Effect": "Allow",
+       "Resource": [
+        "arn:aws:bedrock:*::foundation-model/*",
+        "arn:aws:bedrock:*::inference-profile/*",
+        "arn:aws:bedrock:*:161086579147:inference-profile/*"
+       ]
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "PolicyName": "FocusForgeTaskHandlerServiceRoleDefaultPolicy4AE28A27",
+    "Roles": [
+     {
+      "Ref": "FocusForgeTaskHandlerServiceRoleDAEEFC9F"
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "FocusForgeStack/FocusForgeTaskHandler/ServiceRole/DefaultPolicy/Resource"
+   }
+  },
+  "FocusForgeTaskHandler89E46C6B": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Code": {
+     "S3Bucket": "cdk-hnb659fds-assets-161086579147-ap-south-1",
+     "S3Key": "6dbbb3c6469e5ec190a1acc2c4051e908c040a5edee84184f6fd686355735f77.zip"
+    },
+    "Environment": {
+     "Variables": {
+      "TABLE_NAME": {
+       "Ref": "FocusForgeTableF50F2F4E"
+      },
+      "AWS_NODEJS_CONNECTION_REUSE_ENABLED": "1",
+      "BEDROCK_MODEL_ID": "apac.amazon.nova-lite-v1:0",
+      "BEDROCK_REGION": "ap-south-1"
+     }
+    },
+    "FunctionName": "FocusForgeTaskHandler",
+    "Handler": "index.handler",
+    "LoggingConfig": {
+     "LogGroup": {
+      "Ref": "FocusForgeTaskLogGroupE3830ED1"
+     }
+    },
+    "MemorySize": 256,
+    "Role": {
+     "Fn::GetAtt": [
+      "FocusForgeTaskHandlerServiceRoleDAEEFC9F",
+      "Arn"
+     ]
+    },
+    "Runtime": "nodejs20.x",
+    "Timeout": 15
+   },
+   "DependsOn": [
+    "FocusForgeTaskHandlerServiceRoleDefaultPolicy4AE28A27",
+    "FocusForgeTaskHandlerServiceRoleDAEEFC9F"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "FocusForgeStack/FocusForgeTaskHandler/Resource",
+    "aws:asset:path": "asset.6dbbb3c6469e5ec190a1acc2c4051e908c040a5edee84184f6fd686355735f77",
+    "aws:asset:is-bundled": true,
+    "aws:asset:property": "Code"
+   }
+  },
+  "FocusForgeApi0F178E87": {
+   "Type": "AWS::ApiGateway::RestApi",
+   "Properties": {
+    "Description": "FocusForge Serverless REST API",
+    "Name": "FocusForgeApi"
+   },
+   "Metadata": {
+    "aws:cdk:path": "FocusForgeStack/FocusForgeApi/Resource"
+   }
+  },
+  "FocusForgeApiCloudWatchRoleD9F1A7D5": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "apigateway.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":iam::aws:policy/service-role/AmazonAPIGatewayPushToCloudWatchLogs"
+       ]
+      ]
+     }
+    ]
+   },
+   "UpdateReplacePolicy": "Retain",
+   "DeletionPolicy": "Retain",
+   "Metadata": {
+    "aws:cdk:path": "FocusForgeStack/FocusForgeApi/CloudWatchRole/Resource"
+   }
+  },
+  "FocusForgeApiAccount94C9DC50": {
+   "Type": "AWS::ApiGateway::Account",
+   "Properties": {
+    "CloudWatchRoleArn": {
+     "Fn::GetAtt": [
+      "FocusForgeApiCloudWatchRoleD9F1A7D5",
+      "Arn"
+     ]
+    }
+   },
+   "DependsOn": [
+    "FocusForgeApi0F178E87"
+   ],
+   "UpdateReplacePolicy": "Retain",
+   "DeletionPolicy": "Retain",
+   "Metadata": {
+    "aws:cdk:path": "FocusForgeStack/FocusForgeApi/Account"
+   }
+  },
+  "FocusForgeApiDeployment53FD1560057b03e03337d9ac554ce1265ad049f2": {
+   "Type": "AWS::ApiGateway::Deployment",
+   "Properties": {
+    "Description": "FocusForge Serverless REST API",
+    "RestApiId": {
+     "Ref": "FocusForgeApi0F178E87"
+    }
+   },
+   "DependsOn": [
+    "FocusForgeApiOPTIONS91D279F9",
+    "FocusForgeApitaskstaskIdanalyzeOPTIONS53698CEF",
+    "FocusForgeApitaskstaskIdanalyzePOST8AA4530A",
+    "FocusForgeApitaskstaskIdanalyzeE3E8BA94",
+    "FocusForgeApitaskstaskIdDELETE611BC4F1",
+    "FocusForgeApitaskstaskIdGET2A49D424",
+    "FocusForgeApitaskstaskIdOPTIONS5B3766B7",
+    "FocusForgeApitaskstaskIdPATCH7FA35DD1",
+    "FocusForgeApitaskstaskId83BE6F9F",
+    "FocusForgeApitasksGETA57A7684",
+    "FocusForgeApitasksOPTIONS4078FCCF",
+    "FocusForgeApitasksPOSTA4CD16BE",
+    "FocusForgeApitasks8B7F838C"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "FocusForgeStack/FocusForgeApi/Deployment/Resource",
+    "aws:cdk:do-not-refactor": true
+   }
+  },
+  "FocusForgeApiDeploymentStageprod068AA319": {
+   "Type": "AWS::ApiGateway::Stage",
+   "Properties": {
+    "DeploymentId": {
+     "Ref": "FocusForgeApiDeployment53FD1560057b03e03337d9ac554ce1265ad049f2"
+    },
+    "RestApiId": {
+     "Ref": "FocusForgeApi0F178E87"
+    },
+    "StageName": "prod"
+   },
+   "DependsOn": [
+    "FocusForgeApiAccount94C9DC50"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "FocusForgeStack/FocusForgeApi/DeploymentStage.prod/Resource"
+   }
+  },
+  "FocusForgeApiOPTIONS91D279F9": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "ApiKeyRequired": false,
+    "AuthorizationType": "NONE",
+    "HttpMethod": "OPTIONS",
+    "Integration": {
+     "IntegrationResponses": [
+      {
+       "ResponseParameters": {
+        "method.response.header.Access-Control-Allow-Headers": "'Content-Type,Authorization,X-Amz-Date,X-Api-Key,X-Amz-Security-Token'",
+        "method.response.header.Access-Control-Allow-Origin": "'*'",
+        "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,GET,PUT,POST,DELETE,PATCH,HEAD'"
+       },
+       "StatusCode": "204"
+      }
+     ],
+     "RequestTemplates": {
+      "application/json": "{ statusCode: 200 }"
+     },
+     "Type": "MOCK"
+    },
+    "MethodResponses": [
+     {
+      "ResponseParameters": {
+       "method.response.header.Access-Control-Allow-Headers": true,
+       "method.response.header.Access-Control-Allow-Origin": true,
+       "method.response.header.Access-Control-Allow-Methods": true
+      },
+      "StatusCode": "204"
+     }
+    ],
+    "ResourceId": {
+     "Fn::GetAtt": [
+      "FocusForgeApi0F178E87",
+      "RootResourceId"
+     ]
+    },
+    "RestApiId": {
+     "Ref": "FocusForgeApi0F178E87"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "FocusForgeStack/FocusForgeApi/Default/OPTIONS/Resource"
+   }
+  },
+  "FocusForgeApitasks8B7F838C": {
+   "Type": "AWS::ApiGateway::Resource",
+   "Properties": {
+    "ParentId": {
+     "Fn::GetAtt": [
+      "FocusForgeApi0F178E87",
+      "RootResourceId"
+     ]
+    },
+    "PathPart": "tasks",
+    "RestApiId": {
+     "Ref": "FocusForgeApi0F178E87"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "FocusForgeStack/FocusForgeApi/Default/tasks/Resource"
+   }
+  },
+  "FocusForgeApitasksOPTIONS4078FCCF": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "ApiKeyRequired": false,
+    "AuthorizationType": "NONE",
+    "HttpMethod": "OPTIONS",
+    "Integration": {
+     "IntegrationResponses": [
+      {
+       "ResponseParameters": {
+        "method.response.header.Access-Control-Allow-Headers": "'Content-Type,Authorization,X-Amz-Date,X-Api-Key,X-Amz-Security-Token'",
+        "method.response.header.Access-Control-Allow-Origin": "'*'",
+        "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,GET,PUT,POST,DELETE,PATCH,HEAD'"
+       },
+       "StatusCode": "204"
+      }
+     ],
+     "RequestTemplates": {
+      "application/json": "{ statusCode: 200 }"
+     },
+     "Type": "MOCK"
+    },
+    "MethodResponses": [
+     {
+      "ResponseParameters": {
+       "method.response.header.Access-Control-Allow-Headers": true,
+       "method.response.header.Access-Control-Allow-Origin": true,
+       "method.response.header.Access-Control-Allow-Methods": true
+      },
+      "StatusCode": "204"
+     }
+    ],
+    "ResourceId": {
+     "Ref": "FocusForgeApitasks8B7F838C"
+    },
+    "RestApiId": {
+     "Ref": "FocusForgeApi0F178E87"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "FocusForgeStack/FocusForgeApi/Default/tasks/OPTIONS/Resource"
+   }
+  },
+  "FocusForgeApitasksPOSTApiPermissionFocusForgeStackFocusForgeApiFBEF85ACPOSTtasks585759F5": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "FocusForgeTaskHandler89E46C6B",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:ap-south-1:161086579147:",
+       {
+        "Ref": "FocusForgeApi0F178E87"
+       },
+       "/",
+       {
+        "Ref": "FocusForgeApiDeploymentStageprod068AA319"
+       },
+       "/POST/tasks"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "FocusForgeStack/FocusForgeApi/Default/tasks/POST/ApiPermission.FocusForgeStackFocusForgeApiFBEF85AC.POST..tasks"
+   }
+  },
+  "FocusForgeApitasksPOSTApiPermissionTestFocusForgeStackFocusForgeApiFBEF85ACPOSTtasks35F7301A": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "FocusForgeTaskHandler89E46C6B",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:ap-south-1:161086579147:",
+       {
+        "Ref": "FocusForgeApi0F178E87"
+       },
+       "/test-invoke-stage/POST/tasks"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "FocusForgeStack/FocusForgeApi/Default/tasks/POST/ApiPermission.Test.FocusForgeStackFocusForgeApiFBEF85AC.POST..tasks"
+   }
+  },
+  "FocusForgeApitasksPOSTA4CD16BE": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "AuthorizationType": "COGNITO_USER_POOLS",
+    "AuthorizerId": {
+     "Ref": "FocusForgeCognitoAuthorizer0C30FDFF"
+    },
+    "HttpMethod": "POST",
+    "Integration": {
+     "IntegrationHttpMethod": "POST",
+     "Type": "AWS_PROXY",
+     "Uri": {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":apigateway:ap-south-1:lambda:path/2015-03-31/functions/",
+        {
+         "Fn::GetAtt": [
+          "FocusForgeTaskHandler89E46C6B",
+          "Arn"
+         ]
+        },
+        "/invocations"
+       ]
+      ]
+     }
+    },
+    "ResourceId": {
+     "Ref": "FocusForgeApitasks8B7F838C"
+    },
+    "RestApiId": {
+     "Ref": "FocusForgeApi0F178E87"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "FocusForgeStack/FocusForgeApi/Default/tasks/POST/Resource"
+   }
+  },
+  "FocusForgeApitasksGETApiPermissionFocusForgeStackFocusForgeApiFBEF85ACGETtasksA3E29EB2": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "FocusForgeTaskHandler89E46C6B",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:ap-south-1:161086579147:",
+       {
+        "Ref": "FocusForgeApi0F178E87"
+       },
+       "/",
+       {
+        "Ref": "FocusForgeApiDeploymentStageprod068AA319"
+       },
+       "/GET/tasks"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "FocusForgeStack/FocusForgeApi/Default/tasks/GET/ApiPermission.FocusForgeStackFocusForgeApiFBEF85AC.GET..tasks"
+   }
+  },
+  "FocusForgeApitasksGETApiPermissionTestFocusForgeStackFocusForgeApiFBEF85ACGETtasks0C01FED9": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "FocusForgeTaskHandler89E46C6B",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:ap-south-1:161086579147:",
+       {
+        "Ref": "FocusForgeApi0F178E87"
+       },
+       "/test-invoke-stage/GET/tasks"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "FocusForgeStack/FocusForgeApi/Default/tasks/GET/ApiPermission.Test.FocusForgeStackFocusForgeApiFBEF85AC.GET..tasks"
+   }
+  },
+  "FocusForgeApitasksGETA57A7684": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "AuthorizationType": "COGNITO_USER_POOLS",
+    "AuthorizerId": {
+     "Ref": "FocusForgeCognitoAuthorizer0C30FDFF"
+    },
+    "HttpMethod": "GET",
+    "Integration": {
+     "IntegrationHttpMethod": "POST",
+     "Type": "AWS_PROXY",
+     "Uri": {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":apigateway:ap-south-1:lambda:path/2015-03-31/functions/",
+        {
+         "Fn::GetAtt": [
+          "FocusForgeTaskHandler89E46C6B",
+          "Arn"
+         ]
+        },
+        "/invocations"
+       ]
+      ]
+     }
+    },
+    "ResourceId": {
+     "Ref": "FocusForgeApitasks8B7F838C"
+    },
+    "RestApiId": {
+     "Ref": "FocusForgeApi0F178E87"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "FocusForgeStack/FocusForgeApi/Default/tasks/GET/Resource"
+   }
+  },
+  "FocusForgeApitaskstaskId83BE6F9F": {
+   "Type": "AWS::ApiGateway::Resource",
+   "Properties": {
+    "ParentId": {
+     "Ref": "FocusForgeApitasks8B7F838C"
+    },
+    "PathPart": "{taskId}",
+    "RestApiId": {
+     "Ref": "FocusForgeApi0F178E87"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "FocusForgeStack/FocusForgeApi/Default/tasks/{taskId}/Resource"
+   }
+  },
+  "FocusForgeApitaskstaskIdOPTIONS5B3766B7": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "ApiKeyRequired": false,
+    "AuthorizationType": "NONE",
+    "HttpMethod": "OPTIONS",
+    "Integration": {
+     "IntegrationResponses": [
+      {
+       "ResponseParameters": {
+        "method.response.header.Access-Control-Allow-Headers": "'Content-Type,Authorization,X-Amz-Date,X-Api-Key,X-Amz-Security-Token'",
+        "method.response.header.Access-Control-Allow-Origin": "'*'",
+        "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,GET,PUT,POST,DELETE,PATCH,HEAD'"
+       },
+       "StatusCode": "204"
+      }
+     ],
+     "RequestTemplates": {
+      "application/json": "{ statusCode: 200 }"
+     },
+     "Type": "MOCK"
+    },
+    "MethodResponses": [
+     {
+      "ResponseParameters": {
+       "method.response.header.Access-Control-Allow-Headers": true,
+       "method.response.header.Access-Control-Allow-Origin": true,
+       "method.response.header.Access-Control-Allow-Methods": true
+      },
+      "StatusCode": "204"
+     }
+    ],
+    "ResourceId": {
+     "Ref": "FocusForgeApitaskstaskId83BE6F9F"
+    },
+    "RestApiId": {
+     "Ref": "FocusForgeApi0F178E87"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "FocusForgeStack/FocusForgeApi/Default/tasks/{taskId}/OPTIONS/Resource"
+   }
+  },
+  "FocusForgeApitaskstaskIdGETApiPermissionFocusForgeStackFocusForgeApiFBEF85ACGETtaskstaskId8578FFEF": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "FocusForgeTaskHandler89E46C6B",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:ap-south-1:161086579147:",
+       {
+        "Ref": "FocusForgeApi0F178E87"
+       },
+       "/",
+       {
+        "Ref": "FocusForgeApiDeploymentStageprod068AA319"
+       },
+       "/GET/tasks/*"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "FocusForgeStack/FocusForgeApi/Default/tasks/{taskId}/GET/ApiPermission.FocusForgeStackFocusForgeApiFBEF85AC.GET..tasks.{taskId}"
+   }
+  },
+  "FocusForgeApitaskstaskIdGETApiPermissionTestFocusForgeStackFocusForgeApiFBEF85ACGETtaskstaskIdEB98EC65": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "FocusForgeTaskHandler89E46C6B",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:ap-south-1:161086579147:",
+       {
+        "Ref": "FocusForgeApi0F178E87"
+       },
+       "/test-invoke-stage/GET/tasks/*"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "FocusForgeStack/FocusForgeApi/Default/tasks/{taskId}/GET/ApiPermission.Test.FocusForgeStackFocusForgeApiFBEF85AC.GET..tasks.{taskId}"
+   }
+  },
+  "FocusForgeApitaskstaskIdGET2A49D424": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "AuthorizationType": "COGNITO_USER_POOLS",
+    "AuthorizerId": {
+     "Ref": "FocusForgeCognitoAuthorizer0C30FDFF"
+    },
+    "HttpMethod": "GET",
+    "Integration": {
+     "IntegrationHttpMethod": "POST",
+     "Type": "AWS_PROXY",
+     "Uri": {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":apigateway:ap-south-1:lambda:path/2015-03-31/functions/",
+        {
+         "Fn::GetAtt": [
+          "FocusForgeTaskHandler89E46C6B",
+          "Arn"
+         ]
+        },
+        "/invocations"
+       ]
+      ]
+     }
+    },
+    "ResourceId": {
+     "Ref": "FocusForgeApitaskstaskId83BE6F9F"
+    },
+    "RestApiId": {
+     "Ref": "FocusForgeApi0F178E87"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "FocusForgeStack/FocusForgeApi/Default/tasks/{taskId}/GET/Resource"
+   }
+  },
+  "FocusForgeApitaskstaskIdPATCHApiPermissionFocusForgeStackFocusForgeApiFBEF85ACPATCHtaskstaskId7D79E406": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "FocusForgeTaskHandler89E46C6B",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:ap-south-1:161086579147:",
+       {
+        "Ref": "FocusForgeApi0F178E87"
+       },
+       "/",
+       {
+        "Ref": "FocusForgeApiDeploymentStageprod068AA319"
+       },
+       "/PATCH/tasks/*"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "FocusForgeStack/FocusForgeApi/Default/tasks/{taskId}/PATCH/ApiPermission.FocusForgeStackFocusForgeApiFBEF85AC.PATCH..tasks.{taskId}"
+   }
+  },
+  "FocusForgeApitaskstaskIdPATCHApiPermissionTestFocusForgeStackFocusForgeApiFBEF85ACPATCHtaskstaskIdDA8F31E5": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "FocusForgeTaskHandler89E46C6B",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:ap-south-1:161086579147:",
+       {
+        "Ref": "FocusForgeApi0F178E87"
+       },
+       "/test-invoke-stage/PATCH/tasks/*"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "FocusForgeStack/FocusForgeApi/Default/tasks/{taskId}/PATCH/ApiPermission.Test.FocusForgeStackFocusForgeApiFBEF85AC.PATCH..tasks.{taskId}"
+   }
+  },
+  "FocusForgeApitaskstaskIdPATCH7FA35DD1": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "AuthorizationType": "COGNITO_USER_POOLS",
+    "AuthorizerId": {
+     "Ref": "FocusForgeCognitoAuthorizer0C30FDFF"
+    },
+    "HttpMethod": "PATCH",
+    "Integration": {
+     "IntegrationHttpMethod": "POST",
+     "Type": "AWS_PROXY",
+     "Uri": {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":apigateway:ap-south-1:lambda:path/2015-03-31/functions/",
+        {
+         "Fn::GetAtt": [
+          "FocusForgeTaskHandler89E46C6B",
+          "Arn"
+         ]
+        },
+        "/invocations"
+       ]
+      ]
+     }
+    },
+    "ResourceId": {
+     "Ref": "FocusForgeApitaskstaskId83BE6F9F"
+    },
+    "RestApiId": {
+     "Ref": "FocusForgeApi0F178E87"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "FocusForgeStack/FocusForgeApi/Default/tasks/{taskId}/PATCH/Resource"
+   }
+  },
+  "FocusForgeApitaskstaskIdDELETEApiPermissionFocusForgeStackFocusForgeApiFBEF85ACDELETEtaskstaskIdC23B7376": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "FocusForgeTaskHandler89E46C6B",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:ap-south-1:161086579147:",
+       {
+        "Ref": "FocusForgeApi0F178E87"
+       },
+       "/",
+       {
+        "Ref": "FocusForgeApiDeploymentStageprod068AA319"
+       },
+       "/DELETE/tasks/*"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "FocusForgeStack/FocusForgeApi/Default/tasks/{taskId}/DELETE/ApiPermission.FocusForgeStackFocusForgeApiFBEF85AC.DELETE..tasks.{taskId}"
+   }
+  },
+  "FocusForgeApitaskstaskIdDELETEApiPermissionTestFocusForgeStackFocusForgeApiFBEF85ACDELETEtaskstaskId2BF8E7D0": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "FocusForgeTaskHandler89E46C6B",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:ap-south-1:161086579147:",
+       {
+        "Ref": "FocusForgeApi0F178E87"
+       },
+       "/test-invoke-stage/DELETE/tasks/*"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "FocusForgeStack/FocusForgeApi/Default/tasks/{taskId}/DELETE/ApiPermission.Test.FocusForgeStackFocusForgeApiFBEF85AC.DELETE..tasks.{taskId}"
+   }
+  },
+  "FocusForgeApitaskstaskIdDELETE611BC4F1": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "AuthorizationType": "COGNITO_USER_POOLS",
+    "AuthorizerId": {
+     "Ref": "FocusForgeCognitoAuthorizer0C30FDFF"
+    },
+    "HttpMethod": "DELETE",
+    "Integration": {
+     "IntegrationHttpMethod": "POST",
+     "Type": "AWS_PROXY",
+     "Uri": {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":apigateway:ap-south-1:lambda:path/2015-03-31/functions/",
+        {
+         "Fn::GetAtt": [
+          "FocusForgeTaskHandler89E46C6B",
+          "Arn"
+         ]
+        },
+        "/invocations"
+       ]
+      ]
+     }
+    },
+    "ResourceId": {
+     "Ref": "FocusForgeApitaskstaskId83BE6F9F"
+    },
+    "RestApiId": {
+     "Ref": "FocusForgeApi0F178E87"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "FocusForgeStack/FocusForgeApi/Default/tasks/{taskId}/DELETE/Resource"
+   }
+  },
+  "FocusForgeApitaskstaskIdanalyzeE3E8BA94": {
+   "Type": "AWS::ApiGateway::Resource",
+   "Properties": {
+    "ParentId": {
+     "Ref": "FocusForgeApitaskstaskId83BE6F9F"
+    },
+    "PathPart": "analyze",
+    "RestApiId": {
+     "Ref": "FocusForgeApi0F178E87"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "FocusForgeStack/FocusForgeApi/Default/tasks/{taskId}/analyze/Resource"
+   }
+  },
+  "FocusForgeApitaskstaskIdanalyzeOPTIONS53698CEF": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "ApiKeyRequired": false,
+    "AuthorizationType": "NONE",
+    "HttpMethod": "OPTIONS",
+    "Integration": {
+     "IntegrationResponses": [
+      {
+       "ResponseParameters": {
+        "method.response.header.Access-Control-Allow-Headers": "'Content-Type,Authorization,X-Amz-Date,X-Api-Key,X-Amz-Security-Token'",
+        "method.response.header.Access-Control-Allow-Origin": "'*'",
+        "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,GET,PUT,POST,DELETE,PATCH,HEAD'"
+       },
+       "StatusCode": "204"
+      }
+     ],
+     "RequestTemplates": {
+      "application/json": "{ statusCode: 200 }"
+     },
+     "Type": "MOCK"
+    },
+    "MethodResponses": [
+     {
+      "ResponseParameters": {
+       "method.response.header.Access-Control-Allow-Headers": true,
+       "method.response.header.Access-Control-Allow-Origin": true,
+       "method.response.header.Access-Control-Allow-Methods": true
+      },
+      "StatusCode": "204"
+     }
+    ],
+    "ResourceId": {
+     "Ref": "FocusForgeApitaskstaskIdanalyzeE3E8BA94"
+    },
+    "RestApiId": {
+     "Ref": "FocusForgeApi0F178E87"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "FocusForgeStack/FocusForgeApi/Default/tasks/{taskId}/analyze/OPTIONS/Resource"
+   }
+  },
+  "FocusForgeApitaskstaskIdanalyzePOSTApiPermissionFocusForgeStackFocusForgeApiFBEF85ACPOSTtaskstaskIdanalyzeE36D8CAA": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "FocusForgeTaskHandler89E46C6B",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:ap-south-1:161086579147:",
+       {
+        "Ref": "FocusForgeApi0F178E87"
+       },
+       "/",
+       {
+        "Ref": "FocusForgeApiDeploymentStageprod068AA319"
+       },
+       "/POST/tasks/*/analyze"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "FocusForgeStack/FocusForgeApi/Default/tasks/{taskId}/analyze/POST/ApiPermission.FocusForgeStackFocusForgeApiFBEF85AC.POST..tasks.{taskId}.analyze"
+   }
+  },
+  "FocusForgeApitaskstaskIdanalyzePOSTApiPermissionTestFocusForgeStackFocusForgeApiFBEF85ACPOSTtaskstaskIdanalyzeAF6CC685": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "FocusForgeTaskHandler89E46C6B",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:ap-south-1:161086579147:",
+       {
+        "Ref": "FocusForgeApi0F178E87"
+       },
+       "/test-invoke-stage/POST/tasks/*/analyze"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "FocusForgeStack/FocusForgeApi/Default/tasks/{taskId}/analyze/POST/ApiPermission.Test.FocusForgeStackFocusForgeApiFBEF85AC.POST..tasks.{taskId}.analyze"
+   }
+  },
+  "FocusForgeApitaskstaskIdanalyzePOST8AA4530A": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "AuthorizationType": "COGNITO_USER_POOLS",
+    "AuthorizerId": {
+     "Ref": "FocusForgeCognitoAuthorizer0C30FDFF"
+    },
+    "HttpMethod": "POST",
+    "Integration": {
+     "IntegrationHttpMethod": "POST",
+     "Type": "AWS_PROXY",
+     "Uri": {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":apigateway:ap-south-1:lambda:path/2015-03-31/functions/",
+        {
+         "Fn::GetAtt": [
+          "FocusForgeTaskHandler89E46C6B",
+          "Arn"
+         ]
+        },
+        "/invocations"
+       ]
+      ]
+     }
+    },
+    "ResourceId": {
+     "Ref": "FocusForgeApitaskstaskIdanalyzeE3E8BA94"
+    },
+    "RestApiId": {
+     "Ref": "FocusForgeApi0F178E87"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "FocusForgeStack/FocusForgeApi/Default/tasks/{taskId}/analyze/POST/Resource"
+   }
+  },
+  "CDKMetadata": {
+   "Type": "AWS::CDK::Metadata",
+   "Properties": {
+    "Analytics": "v2:deflate64:H4sIAAAAAAAA/02Py3LCMAxFv4W9Uctj2Ac67aYPJrRrxnFEMCRWxpLLpBn/e8cJtKzu0etKmsN8tYLHib7w1JTnaW0L6HeizVnpC+/7snO6obKA/lMXNarNwQ0QlW5tpQUvuoN+Q5WzQl+MfktUcxbkSN7+oE8Dd1GOLFlrU/YOM2MoOFFP2NbUNegkZe+inehq2D1CjkzBG1xrRvWGcqQyFa90q16XDBxVTRVD/0rVi6fQptqNo6p1U5R676jEE8P7IM/BGbHklNUN9DmNvw+6pdqaLoUjRcWLvWZGYciSKF7AOpgzynDhaA/95uD+XNMw+sYyW3Ix/h89GKQ3ratS10eQNkhU6Tg48cP3fAmzJcwmJ7Z26oMT2yDko/4Cts+RB84BAAA="
+   },
+   "Metadata": {
+    "aws:cdk:path": "FocusForgeStack/CDKMetadata/Default"
+   }
+  }
+ },
+ "Outputs": {
+  "FocusForgeApiEndpoint4A7BA0A9": {
+   "Value": {
+    "Fn::Join": [
+     "",
+     [
+      "https://",
+      {
+       "Ref": "FocusForgeApi0F178E87"
+      },
+      ".execute-api.ap-south-1.",
+      {
+       "Ref": "AWS::URLSuffix"
+      },
+      "/",
+      {
+       "Ref": "FocusForgeApiDeploymentStageprod068AA319"
+      },
+      "/"
+     ]
+    ]
+   }
+  },
+  "FocusForgeApiUrl": {
+   "Description": "FocusForge REST API URL",
+   "Value": {
+    "Fn::Join": [
+     "",
+     [
+      "https://",
+      {
+       "Ref": "FocusForgeApi0F178E87"
+      },
+      ".execute-api.ap-south-1.",
+      {
+       "Ref": "AWS::URLSuffix"
+      },
+      "/",
+      {
+       "Ref": "FocusForgeApiDeploymentStageprod068AA319"
+      },
+      "/"
+     ]
+    ]
+   },
+   "Export": {
+    "Name": "FocusForgeApiUrl"
+   }
+  },
+  "FocusForgeTableName": {
+   "Description": "DynamoDB Table Name",
+   "Value": {
+    "Ref": "FocusForgeTableF50F2F4E"
+   },
+   "Export": {
+    "Name": "FocusForgeTableName"
+   }
+  },
+  "FocusForgeTaskHandlerName": {
+   "Description": "Lambda Task Handler Function Name",
+   "Value": {
+    "Ref": "FocusForgeTaskHandler89E46C6B"
+   },
+   "Export": {
+    "Name": "FocusForgeTaskHandlerName"
+   }
+  }
+ },
+ "Parameters": {
+  "BootstrapVersion": {
+   "Type": "AWS::SSM::Parameter::Value<String>",
+   "Default": "/cdk-bootstrap/hnb659fds/version",
+   "Description": "Version of the CDK Bootstrap resources in this environment, automatically retrieved from SSM Parameter Store. [cdk:skip]"
+  }
+ },
+ "Rules": {
+  "CheckBootstrapVersion": {
+   "Assertions": [
+    {
+     "Assert": {
+      "Fn::Not": [
+       {
+        "Fn::Contains": [
+         [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+         ],
+         {
+          "Ref": "BootstrapVersion"
+         }
+        ]
+       }
+      ]
+     },
+     "AssertDescription": "CDK bootstrap stack version 6 required. Please run 'cdk bootstrap' with a recent version of the CDK CLI."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,28 @@
+{
+  "name": "focusforge",
+  "version": "1.0.0",
+  "description": "FocusForge is an AI-powered productivity application that turns raw tasks into an adaptive daily plan, guides focused work sessions, records outcomes, and learns from observed work patterns.",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/C0dEr8627/focusforge.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/C0dEr8627/focusforge/issues"
+  },
+  "homepage": "https://github.com/C0dEr8627/focusforge#readme",
+  "devDependencies": {
+    "@aws-sdk/client-bedrock-runtime": "^3.1114.0",
+    "esbuild": "^0.28.2"
+  }
+}
