@@ -259,3 +259,29 @@ export async function fetchDailyReport(
   const data = await response.json();
   return data.report;
 }
+
+// ---------------------------------------------------------------------------
+// Today's Forge API
+// ---------------------------------------------------------------------------
+
+export async function fetchDailyForge(
+  date: string,
+  timezone: string,
+): Promise<import("../types/domain").DailyForge> {
+  const headers = await getAuthHeaders();
+  const response = await fetch(`${API_BASE_URL}/forge/daily`, {
+    method: "POST",
+    headers,
+    body: JSON.stringify({ date, timezone }),
+  });
+
+  if (!response.ok) {
+    const errorBody = await response.json().catch(() => ({}));
+    throw new Error(
+      errorBody.message || `Failed to fetch today's forge (HTTP ${response.status})`,
+    );
+  }
+
+  const data = await response.json();
+  return data.forge;
+}

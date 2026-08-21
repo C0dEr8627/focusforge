@@ -188,3 +188,27 @@ export type SlagReport = {
   aiOutput: AIReportOutput | null;
   aiStatus: AIReportStatus;
 };
+
+// ---------------------------------------------------------------------------
+// Today's Forge types (mirrors backend/src/types/forge.ts)
+// ---------------------------------------------------------------------------
+
+export type ForgeAIStatus = "COMPLETED" | "FAILED" | "FALLBACK" | "SKIPPED";
+
+export type ForgeTaskEntry = {
+  taskId: string;
+  position: number;
+  reason: string;
+};
+
+export type DailyForge = {
+  forgeId: string;
+  userId: string;
+  date: string;
+  timezone: string;
+  generatedAt: string;
+  tasks: ForgeTaskEntry[];
+  eligibleTaskCount: number;
+  aiStatus: ForgeAIStatus;
+  promptVersion: string;
+};

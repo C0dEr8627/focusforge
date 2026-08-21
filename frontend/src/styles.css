@@ -2,9 +2,67 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ---------------------------------------------------------------------------
+   CSS Custom Properties — Design Tokens
+   Applied via .dark (default) and .light-theme
+   --------------------------------------------------------------------------- */
+
+:root,
+.dark {
+  --color-bg: #171717;
+  --color-surface: #292929;
+  --color-surface-2: #1e1e1e;
+  --color-border: #3a3a3a;
+  --color-border-subtle: rgba(58, 58, 58, 0.6);
+  --color-text: #f2efea;
+  --color-text-muted: #a7a9ac;
+  --color-copper: #c76b32;
+  --color-ember: #e0a458;
+  --color-success: #6fa36f;
+  --color-overlay: rgba(23, 23, 23, 0.85);
+
+  /* Body gradient */
+  --body-gradient: radial-gradient(circle at 18% 0%, rgba(199, 107, 50, 0.16), transparent 30rem),
+    linear-gradient(135deg, #171717 0%, #1d1b19 52%, #171717 100%);
+
+  /* Component shadows */
+  --shadow-panel: 0 0 32px rgba(224, 164, 88, 0.18);
+  --shadow-panel-sm: 0 0 12px rgba(224, 164, 88, 0.12);
+}
+
+.light-theme {
+  --color-bg: #f5f3f0;
+  --color-surface: #ffffff;
+  --color-surface-2: #ede9e4;
+  --color-border: #d9d3cc;
+  --color-border-subtle: rgba(180, 170, 160, 0.55);
+  --color-text: #1a1816;
+  --color-text-muted: #6b6460;
+  --color-copper: #b35e24;
+  --color-ember: #c8832e;
+  --color-success: #3d7a3d;
+  --color-overlay: rgba(245, 243, 240, 0.9);
+
+  /* Body gradient — warm parchment */
+  --body-gradient: radial-gradient(circle at 18% 0%, rgba(199, 107, 50, 0.07), transparent 30rem),
+    linear-gradient(135deg, #f5f3f0 0%, #ede9e4 52%, #f5f3f0 100%);
+
+  --shadow-panel: 0 1px 4px rgba(0, 0, 0, 0.08), 0 4px 16px rgba(0, 0, 0, 0.05);
+  --shadow-panel-sm: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+/* ---------------------------------------------------------------------------
+   Base
+   --------------------------------------------------------------------------- */
+
+html {
+  /* Smooth theme transition — applied only to color/bg properties */
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
 :root {
-  color: #f2efea;
-  background: #171717;
+  color: var(--color-text);
+  background: var(--color-bg);
   font-family: Inter, Geist, ui-sans-serif, system-ui, sans-serif;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -20,9 +78,9 @@ body {
   min-width: 320px;
   min-height: 100vh;
   margin: 0;
-  background:
-    radial-gradient(circle at 18% 0%, rgba(199, 107, 50, 0.16), transparent 30rem),
-    linear-gradient(135deg, #171717 0%, #1d1b19 52%, #171717 100%);
+  background: var(--body-gradient);
+  color: var(--color-text);
+  transition: background 0.2s ease, color 0.2s ease;
 }
 
 a {
@@ -32,20 +90,241 @@ a {
 
 button,
 input,
-textarea {
+textarea,
+select {
   font: inherit;
 }
 
+/* ---------------------------------------------------------------------------
+   Component Layer
+   --------------------------------------------------------------------------- */
+
 @layer components {
+  /* Panel ------------------------------------------------------------------ */
   .forge-panel {
-    @apply rounded-lg border border-forge-coal bg-forge-iron/90 shadow-ember;
+    @apply rounded-lg;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    box-shadow: var(--shadow-panel);
   }
 
+  /* Buttons ---------------------------------------------------------------- */
   .forge-button-primary {
-    @apply inline-flex items-center justify-center rounded-md bg-forge-copper px-4 py-2 text-sm font-semibold text-forge-ash transition hover:bg-forge-ember hover:text-forge-black focus:outline-none focus:ring-2 focus:ring-forge-ember focus:ring-offset-2 focus:ring-offset-forge-black;
+    @apply inline-flex items-center justify-center rounded-md px-4 py-2 text-sm font-semibold transition
+      focus:outline-none focus:ring-2 focus:ring-offset-2;
+    background: var(--color-copper);
+    color: #f2efea;
+    focus-ring-color: var(--color-ember);
+  }
+
+  .forge-button-primary:hover {
+    background: var(--color-ember);
+    color: #1a1816;
+  }
+
+  .forge-button-primary:focus {
+    ring-offset-color: var(--color-bg);
   }
 
   .forge-button-secondary {
-    @apply inline-flex items-center justify-center rounded-md border border-forge-coal px-4 py-2 text-sm font-semibold text-forge-ash transition hover:border-forge-ember hover:text-forge-ember focus:outline-none focus:ring-2 focus:ring-forge-ember focus:ring-offset-2 focus:ring-offset-forge-black;
+    @apply inline-flex items-center justify-center rounded-md px-4 py-2 text-sm font-semibold transition
+      focus:outline-none focus:ring-2 focus:ring-offset-2;
+    border: 1px solid var(--color-border);
+    color: var(--color-text);
+    background: transparent;
   }
+
+  .forge-button-secondary:hover {
+    border-color: var(--color-ember);
+    color: var(--color-ember);
+  }
+
+  /* Form controls ---------------------------------------------------------- */
+  .forge-input {
+    @apply rounded-md px-3 py-2 text-sm outline-none transition;
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    color: var(--color-text);
+  }
+
+  .forge-input:focus {
+    border-color: var(--color-ember);
+  }
+
+  /* Dark-mode explicit overrides for Tailwind color classes ---------------- */
+
+  /* Text colours that need to adapt */
+  .light-theme .text-forge-ash {
+    color: var(--color-text) !important;
+  }
+  .light-theme .text-forge-steel {
+    color: var(--color-text-muted) !important;
+  }
+  .light-theme .text-forge-ember {
+    color: var(--color-ember) !important;
+  }
+  .light-theme .text-forge-copper {
+    color: var(--color-copper) !important;
+  }
+  .light-theme .text-forge-success {
+    color: var(--color-success) !important;
+  }
+
+  /* Background colours */
+  .light-theme .bg-forge-black {
+    background-color: var(--color-bg) !important;
+  }
+  .light-theme .bg-forge-iron {
+    background-color: var(--color-surface) !important;
+  }
+  .light-theme .bg-forge-coal {
+    background-color: var(--color-border) !important;
+  }
+  .light-theme .bg-forge-black\/60 {
+    background-color: rgba(245, 243, 240, 0.6) !important;
+  }
+  .light-theme .bg-forge-black\/40 {
+    background-color: rgba(245, 243, 240, 0.4) !important;
+  }
+  .light-theme .bg-forge-black\/30 {
+    background-color: rgba(245, 243, 240, 0.3) !important;
+  }
+  .light-theme .bg-forge-iron\/90 {
+    background-color: rgba(255, 255, 255, 0.95) !important;
+  }
+  .light-theme .bg-forge-copper {
+    background-color: var(--color-copper) !important;
+  }
+  .light-theme .bg-forge-copper\/10 {
+    background-color: rgba(179, 94, 36, 0.1) !important;
+  }
+  .light-theme .bg-forge-copper\/20 {
+    background-color: rgba(179, 94, 36, 0.15) !important;
+  }
+  .light-theme .bg-forge-success {
+    background-color: var(--color-success) !important;
+  }
+  .light-theme .bg-forge-success\/10 {
+    background-color: rgba(61, 122, 61, 0.12) !important;
+  }
+
+  /* Border colours */
+  .light-theme .border-forge-coal {
+    border-color: var(--color-border) !important;
+  }
+  .light-theme .border-forge-coal\/60 {
+    border-color: var(--color-border-subtle) !important;
+  }
+  .light-theme .border-forge-coal\/40 {
+    border-color: rgba(180, 170, 160, 0.4) !important;
+  }
+  .light-theme .border-forge-coal\/80 {
+    border-color: rgba(180, 170, 160, 0.7) !important;
+  }
+  .light-theme .border-forge-copper\/60 {
+    border-color: rgba(179, 94, 36, 0.5) !important;
+  }
+  .light-theme .border-forge-copper\/40 {
+    border-color: rgba(179, 94, 36, 0.4) !important;
+  }
+  .light-theme .border-forge-copper\/30 {
+    border-color: rgba(179, 94, 36, 0.3) !important;
+  }
+  .light-theme .border-forge-copper {
+    border-color: var(--color-copper) !important;
+  }
+  .light-theme .border-forge-success\/40 {
+    border-color: rgba(61, 122, 61, 0.4) !important;
+  }
+
+  /* Navbar / header */
+  .light-theme .bg-forge-black\/85 {
+    background-color: rgba(245, 243, 240, 0.92) !important;
+  }
+
+  /* Hover states for the light theme */
+  .light-theme .hover\:bg-forge-coal\/40:hover {
+    background-color: rgba(180, 170, 160, 0.25) !important;
+  }
+  .light-theme .hover\:bg-forge-coal\/80:hover {
+    background-color: rgba(180, 170, 160, 0.4) !important;
+  }
+  .light-theme .hover\:border-forge-ember\/50:hover {
+    border-color: rgba(200, 131, 46, 0.5) !important;
+  }
+  .light-theme .hover\:text-forge-ash:hover {
+    color: var(--color-text) !important;
+  }
+  .light-theme .hover\:bg-forge-copper:hover {
+    background-color: var(--color-copper) !important;
+  }
+  .light-theme .hover\:text-forge-black:hover {
+    color: #f2efea !important;
+  }
+  .light-theme .hover\:text-forge-ember:hover {
+    color: var(--color-ember) !important;
+  }
+
+  /* Active nav item */
+  .light-theme .bg-forge-coal\/80 {
+    background-color: rgba(180, 170, 160, 0.3) !important;
+  }
+
+  /* Stacked Coal backgrounds used in content areas */
+  .light-theme .bg-forge-coal\/60 {
+    background-color: rgba(180, 170, 160, 0.2) !important;
+  }
+
+  /* Ring offsets */
+  .light-theme .focus\:ring-offset-forge-black:focus {
+    --tw-ring-offset-color: var(--color-bg) !important;
+  }
+
+  /* Input backgrounds in light mode */
+  .light-theme input,
+  .light-theme textarea,
+  .light-theme select {
+    background-color: var(--color-surface) !important;
+    border-color: var(--color-border) !important;
+    color: var(--color-text) !important;
+  }
+
+  .light-theme input::placeholder,
+  .light-theme textarea::placeholder {
+    color: var(--color-text-muted) !important;
+    opacity: 0.7;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   AI Metadata Card — light theme overrides
+   The card uses dark backgrounds by default (forge-black/80, forge-coal, etc.)
+   that are invisible in light mode. Override only for .light-theme.
+   --------------------------------------------------------------------------- */
+
+.light-theme .ai-meta-card {
+  background-color: var(--color-surface-2) !important;
+  border-color: var(--color-border) !important;
+}
+
+/* Difficulty badges — replace near-black tints with readable light tints */
+.light-theme .ai-diff-badge.diff-high {
+  background-color: rgba(220, 38, 38, 0.12) !important;  /* red-600/12 */
+  color: #b91c1c !important;                              /* red-700 */
+}
+
+.light-theme .ai-diff-badge.diff-medium {
+  background-color: rgba(217, 119, 6, 0.12) !important;  /* amber-600/12 */
+  color: #b45309 !important;                              /* amber-700 */
+}
+
+.light-theme .ai-diff-badge.diff-low {
+  background-color: rgba(22, 163, 74, 0.12) !important;  /* green-600/12 */
+  color: #15803d !important;                              /* green-700 */
+}
+
+/* Time badge — replace dark grey slab with a neutral light pill */
+.light-theme .ai-time-badge {
+  background-color: var(--color-border) !important;
+  color: var(--color-text) !important;
 }

@@ -170,7 +170,7 @@
    "Properties": {
     "Code": {
      "S3Bucket": "cdk-hnb659fds-assets-161086579147-ap-south-1",
-     "S3Key": "7b0918d759341c3bc01eefe34d4791e1132457a9ce5930b6493620b0af7c1790.zip"
+     "S3Key": "9b02ab72da94b8293f68497011602c8cef03f6a364f6ee79c5d8d2e4d6f9850d.zip"
     },
     "Environment": {
      "Variables": {
@@ -205,7 +205,7 @@
    ],
    "Metadata": {
     "aws:cdk:path": "FocusForgeStack/FocusForgeTaskHandler/Resource",
-    "aws:asset:path": "asset.7b0918d759341c3bc01eefe34d4791e1132457a9ce5930b6493620b0af7c1790",
+    "aws:asset:path": "asset.9b02ab72da94b8293f68497011602c8cef03f6a364f6ee79c5d8d2e4d6f9850d",
     "aws:asset:is-bundled": true,
     "aws:asset:property": "Code"
    }
@@ -275,7 +275,7 @@
     "aws:cdk:path": "FocusForgeStack/FocusForgeApi/Account"
    }
   },
-  "FocusForgeApiDeployment53FD15602a8453e1a207897e845a0b0def78259c": {
+  "FocusForgeApiDeployment53FD156023ce1268ece58a0840a591ed1966d2db": {
    "Type": "AWS::ApiGateway::Deployment",
    "Properties": {
     "Description": "FocusForge Serverless REST API",
@@ -284,6 +284,11 @@
     }
    },
    "DependsOn": [
+    "FocusForgeApiforgedailyOPTIONS1D0D0520",
+    "FocusForgeApiforgedailyPOSTE9D6EC53",
+    "FocusForgeApiforgedaily9F16D3C9",
+    "FocusForgeApiforgeOPTIONS2659B712",
+    "FocusForgeApiforge247BE4DD",
     "FocusForgeApiOPTIONS91D279F9",
     "FocusForgeApireportsdailydateGET02915A93",
     "FocusForgeApireportsdailydateOPTIONS729881CF",
@@ -326,7 +331,7 @@
    "Type": "AWS::ApiGateway::Stage",
    "Properties": {
     "DeploymentId": {
-     "Ref": "FocusForgeApiDeployment53FD15602a8453e1a207897e845a0b0def78259c"
+     "Ref": "FocusForgeApiDeployment53FD156023ce1268ece58a0840a591ed1966d2db"
     },
     "RestApiId": {
      "Ref": "FocusForgeApi0F178E87"
@@ -1948,6 +1953,235 @@
    },
    "Metadata": {
     "aws:cdk:path": "FocusForgeStack/FocusForgeApi/Default/sessions/{sessionId}/PATCH/Resource"
+   }
+  },
+  "FocusForgeApiforge247BE4DD": {
+   "Type": "AWS::ApiGateway::Resource",
+   "Properties": {
+    "ParentId": {
+     "Fn::GetAtt": [
+      "FocusForgeApi0F178E87",
+      "RootResourceId"
+     ]
+    },
+    "PathPart": "forge",
+    "RestApiId": {
+     "Ref": "FocusForgeApi0F178E87"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "FocusForgeStack/FocusForgeApi/Default/forge/Resource"
+   }
+  },
+  "FocusForgeApiforgeOPTIONS2659B712": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "ApiKeyRequired": false,
+    "AuthorizationType": "NONE",
+    "HttpMethod": "OPTIONS",
+    "Integration": {
+     "IntegrationResponses": [
+      {
+       "ResponseParameters": {
+        "method.response.header.Access-Control-Allow-Headers": "'Content-Type,Authorization,X-Amz-Date,X-Api-Key,X-Amz-Security-Token'",
+        "method.response.header.Access-Control-Allow-Origin": "'*'",
+        "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,GET,PUT,POST,DELETE,PATCH,HEAD'"
+       },
+       "StatusCode": "204"
+      }
+     ],
+     "RequestTemplates": {
+      "application/json": "{ statusCode: 200 }"
+     },
+     "Type": "MOCK"
+    },
+    "MethodResponses": [
+     {
+      "ResponseParameters": {
+       "method.response.header.Access-Control-Allow-Headers": true,
+       "method.response.header.Access-Control-Allow-Origin": true,
+       "method.response.header.Access-Control-Allow-Methods": true
+      },
+      "StatusCode": "204"
+     }
+    ],
+    "ResourceId": {
+     "Ref": "FocusForgeApiforge247BE4DD"
+    },
+    "RestApiId": {
+     "Ref": "FocusForgeApi0F178E87"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "FocusForgeStack/FocusForgeApi/Default/forge/OPTIONS/Resource"
+   }
+  },
+  "FocusForgeApiforgedaily9F16D3C9": {
+   "Type": "AWS::ApiGateway::Resource",
+   "Properties": {
+    "ParentId": {
+     "Ref": "FocusForgeApiforge247BE4DD"
+    },
+    "PathPart": "daily",
+    "RestApiId": {
+     "Ref": "FocusForgeApi0F178E87"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "FocusForgeStack/FocusForgeApi/Default/forge/daily/Resource"
+   }
+  },
+  "FocusForgeApiforgedailyOPTIONS1D0D0520": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "ApiKeyRequired": false,
+    "AuthorizationType": "NONE",
+    "HttpMethod": "OPTIONS",
+    "Integration": {
+     "IntegrationResponses": [
+      {
+       "ResponseParameters": {
+        "method.response.header.Access-Control-Allow-Headers": "'Content-Type,Authorization,X-Amz-Date,X-Api-Key,X-Amz-Security-Token'",
+        "method.response.header.Access-Control-Allow-Origin": "'*'",
+        "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,GET,PUT,POST,DELETE,PATCH,HEAD'"
+       },
+       "StatusCode": "204"
+      }
+     ],
+     "RequestTemplates": {
+      "application/json": "{ statusCode: 200 }"
+     },
+     "Type": "MOCK"
+    },
+    "MethodResponses": [
+     {
+      "ResponseParameters": {
+       "method.response.header.Access-Control-Allow-Headers": true,
+       "method.response.header.Access-Control-Allow-Origin": true,
+       "method.response.header.Access-Control-Allow-Methods": true
+      },
+      "StatusCode": "204"
+     }
+    ],
+    "ResourceId": {
+     "Ref": "FocusForgeApiforgedaily9F16D3C9"
+    },
+    "RestApiId": {
+     "Ref": "FocusForgeApi0F178E87"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "FocusForgeStack/FocusForgeApi/Default/forge/daily/OPTIONS/Resource"
+   }
+  },
+  "FocusForgeApiforgedailyPOSTApiPermissionFocusForgeStackFocusForgeApiFBEF85ACPOSTforgedailyBF07B780": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "FocusForgeTaskHandler89E46C6B",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:ap-south-1:161086579147:",
+       {
+        "Ref": "FocusForgeApi0F178E87"
+       },
+       "/",
+       {
+        "Ref": "FocusForgeApiDeploymentStageprod068AA319"
+       },
+       "/POST/forge/daily"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "FocusForgeStack/FocusForgeApi/Default/forge/daily/POST/ApiPermission.FocusForgeStackFocusForgeApiFBEF85AC.POST..forge.daily"
+   }
+  },
+  "FocusForgeApiforgedailyPOSTApiPermissionTestFocusForgeStackFocusForgeApiFBEF85ACPOSTforgedaily28275843": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "FocusForgeTaskHandler89E46C6B",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:ap-south-1:161086579147:",
+       {
+        "Ref": "FocusForgeApi0F178E87"
+       },
+       "/test-invoke-stage/POST/forge/daily"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "FocusForgeStack/FocusForgeApi/Default/forge/daily/POST/ApiPermission.Test.FocusForgeStackFocusForgeApiFBEF85AC.POST..forge.daily"
+   }
+  },
+  "FocusForgeApiforgedailyPOSTE9D6EC53": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "AuthorizationType": "COGNITO_USER_POOLS",
+    "AuthorizerId": {
+     "Ref": "FocusForgeCognitoAuthorizer0C30FDFF"
+    },
+    "HttpMethod": "POST",
+    "Integration": {
+     "IntegrationHttpMethod": "POST",
+     "Type": "AWS_PROXY",
+     "Uri": {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":apigateway:ap-south-1:lambda:path/2015-03-31/functions/",
+        {
+         "Fn::GetAtt": [
+          "FocusForgeTaskHandler89E46C6B",
+          "Arn"
+         ]
+        },
+        "/invocations"
+       ]
+      ]
+     }
+    },
+    "ResourceId": {
+     "Ref": "FocusForgeApiforgedaily9F16D3C9"
+    },
+    "RestApiId": {
+     "Ref": "FocusForgeApi0F178E87"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "FocusForgeStack/FocusForgeApi/Default/forge/daily/POST/Resource"
    }
   },
   "FocusForgeApireports37653147": {

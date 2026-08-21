@@ -215,6 +215,18 @@ export class FocusForgeStack extends Stack {
       authorizationType: apigw.AuthorizationType.COGNITO,
     });
 
+    // /forge
+    const forgeResource = api.root.addResource("forge");
+
+    // /forge/daily
+    const forgeDailyResource = forgeResource.addResource("daily");
+
+    // POST /forge/daily
+    forgeDailyResource.addMethod("POST", taskIntegration, {
+      authorizer,
+      authorizationType: apigw.AuthorizationType.COGNITO,
+    });
+
     // /reports
     const reportsResource = api.root.addResource("reports");
 

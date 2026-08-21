@@ -23,6 +23,7 @@ import {
   getReport,
   saveReport,
 } from "../repositories/reportRepository";
+import { handler as forgeHandler } from "./forge";
 import type { SessionAction, SessionStatus } from "../types/session";
 import type { CreateTaskInput, TaskStatus, UpdateTaskInput } from "../types/task";
 import type { GenerateReportInput } from "../types/report";
@@ -166,6 +167,13 @@ export async function handler(event: APIGatewayProxyEvent): Promise<APIGatewayPr
   const isReportsRoute = path.startsWith("/reports");
 
   try {
+    // ----------------------------------------------------
+    // FORGE ROUTES — delegate to forge handler
+    // ----------------------------------------------------
+    if (path.startsWith("/forge")) {
+      return forgeHandler(event);
+    }
+
     // ----------------------------------------------------
     // REPORT ROUTES
     // ----------------------------------------------------

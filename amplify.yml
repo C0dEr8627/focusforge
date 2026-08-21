@@ -1,0 +1,31 @@
+version: 1
+frontend:
+  phases:
+    preBuild:
+      commands:
+        - cd frontend
+        - npm ci
+    build:
+      commands:
+        - npm run build
+  artifacts:
+    baseDirectory: frontend/dist
+    files:
+      - '**/*'
+  cache:
+    paths:
+      - frontend/node_modules/**/*
+  customHeaders:
+    - pattern: '**/*'
+      headers:
+        - key: Cache-Control
+          value: public, max-age=0, must-revalidate
+    - pattern: 'assets/**/*'
+      headers:
+        - key: Cache-Control
+          value: public, max-age=31536000, immutable
+  # SPA: serve index.html for all routes so React Router handles navigation
+  redirects:
+    - source: '/<*>'
+      target: '/index.html'
+      status: '200'

@@ -1,6 +1,8 @@
 import {
+  confirmResetPassword,
   confirmSignUp,
   getCurrentUser,
+  resetPassword,
   resendSignUpCode,
   signIn,
   signOut,
@@ -44,6 +46,16 @@ type SignInInput = {
   password: string;
 };
 
+type ResetPasswordInput = {
+  email: string;
+};
+
+type ConfirmResetPasswordInput = {
+  email: string;
+  confirmationCode: string;
+  newPassword: string;
+};
+
 type AuthContextValue = {
   user: AuthUser | null;
   isAuthenticated: boolean;
@@ -55,6 +67,8 @@ type AuthContextValue = {
   resendConfirmationCode: (input: { email: string }) => Promise<ResendSignUpCodeOutput>;
   signInUser: (input: SignInInput) => Promise<SignInOutput>;
   signOutUser: () => Promise<void>;
+  resetUserPassword: (input: ResetPasswordInput) => Promise<void>;
+  confirmUserPasswordReset: (input: ConfirmResetPasswordInput) => Promise<void>;
   clearAuthError: () => void;
 };
 
@@ -192,6 +206,37 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const resetUserPassword = useCallback(async ({ email }: ResetPasswordInput) => {
+    setAuthError(null);
+
+    try {
+      await resetPassword({ username: email });
+    } catch (error) {
+      const message = getAuthErrorMessage(error);
+      setAuthError(message);
+      throw error;
+    }
+  }, []);
+
+  const confirmUserPasswordReset = useCallback(
+    async ({ email, confirmationCode, newPassword }: ConfirmResetPasswordInput) => {
+      setAuthError(null);
+
+      try {
+        await confirmResetPassword({
+          username: email,
+          confirmationCode,
+          newPassword,
+        });
+      } catch (error) {
+        const message = getAuthErrorMessage(error);
+        setAuthError(message);
+        throw error;
+      }
+    },
+    [],
+  );
+
   const value = useMemo<AuthContextValue>(
     () => ({
       user,
@@ -204,14 +249,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       resendConfirmationCode,
       signInUser,
       signOutUser,
+      resetUserPassword,
+      confirmUserPasswordReset,
       clearAuthError: () => setAuthError(null),
     }),
     [
       authError,
       configurationError,
+      confirmUserPasswordReset,
       confirmUserSignUp,
       isLoading,
       resendConfirmationCode,
+      resetUserPassword,
       signInUser,
       signOutUser,
       signUpUser,

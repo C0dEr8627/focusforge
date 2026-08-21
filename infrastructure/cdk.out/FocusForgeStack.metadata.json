@@ -24,7 +24,7 @@
     {
       "type": "aws:cdk:creationStack",
       "data": [
-        "new FocusForgeStack (C:\\Users\\UMAR\\OneDrive\\Desktop\\focusforge\\infrastructure\\lib\\focusforge-stack.ts:244:5)",
+        "new FocusForgeStack (C:\\Users\\UMAR\\OneDrive\\Desktop\\focusforge\\infrastructure\\lib\\focusforge-stack.ts:256:5)",
         "<anonymous> (C:\\Users\\UMAR\\OneDrive\\Desktop\\focusforge\\infrastructure\\bin\\focusforge-infra.ts:14:1)",
         "...node internals, ts-node, ts-node..."
       ]
@@ -38,7 +38,7 @@
     {
       "type": "aws:cdk:creationStack",
       "data": [
-        "new FocusForgeStack (C:\\Users\\UMAR\\OneDrive\\Desktop\\focusforge\\infrastructure\\lib\\focusforge-stack.ts:250:5)",
+        "new FocusForgeStack (C:\\Users\\UMAR\\OneDrive\\Desktop\\focusforge\\infrastructure\\lib\\focusforge-stack.ts:262:5)",
         "<anonymous> (C:\\Users\\UMAR\\OneDrive\\Desktop\\focusforge\\infrastructure\\bin\\focusforge-infra.ts:14:1)",
         "...node internals, ts-node, ts-node..."
       ]
@@ -52,7 +52,7 @@
     {
       "type": "aws:cdk:creationStack",
       "data": [
-        "new FocusForgeStack (C:\\Users\\UMAR\\OneDrive\\Desktop\\focusforge\\infrastructure\\lib\\focusforge-stack.ts:256:5)",
+        "new FocusForgeStack (C:\\Users\\UMAR\\OneDrive\\Desktop\\focusforge\\infrastructure\\lib\\focusforge-stack.ts:268:5)",
         "<anonymous> (C:\\Users\\UMAR\\OneDrive\\Desktop\\focusforge\\infrastructure\\bin\\focusforge-infra.ts:14:1)",
         "...node internals, ts-node, ts-node..."
       ]
@@ -236,7 +236,7 @@
   "/FocusForgeStack/FocusForgeApi/Deployment/Resource": [
     {
       "type": "aws:cdk:logicalId",
-      "data": "FocusForgeApiDeployment53FD15602a8453e1a207897e845a0b0def78259c"
+      "data": "FocusForgeApiDeployment53FD156023ce1268ece58a0840a591ed1966d2db"
     },
     {
       "type": "aws:cdk:creationStack",
@@ -319,6 +319,21 @@
       ]
     }
   ],
+  "/FocusForgeStack/FocusForgeApi/Default/forge/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "FocusForgeApiforge247BE4DD"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...RootResource.addResource in aws-cdk-lib...",
+        "new FocusForgeStack (C:\\Users\\UMAR\\OneDrive\\Desktop\\focusforge\\infrastructure\\lib\\focusforge-stack.ts:219:36)",
+        "<anonymous> (C:\\Users\\UMAR\\OneDrive\\Desktop\\focusforge\\infrastructure\\bin\\focusforge-infra.ts:14:1)",
+        "...node internals, ts-node, ts-node..."
+      ]
+    }
+  ],
   "/FocusForgeStack/FocusForgeApi/Default/reports/Resource": [
     {
       "type": "aws:cdk:logicalId",
@@ -328,7 +343,7 @@
       "type": "aws:cdk:creationStack",
       "data": [
         "...RootResource.addResource in aws-cdk-lib...",
-        "new FocusForgeStack (C:\\Users\\UMAR\\OneDrive\\Desktop\\focusforge\\infrastructure\\lib\\focusforge-stack.ts:219:38)",
+        "new FocusForgeStack (C:\\Users\\UMAR\\OneDrive\\Desktop\\focusforge\\infrastructure\\lib\\focusforge-stack.ts:231:38)",
         "<anonymous> (C:\\Users\\UMAR\\OneDrive\\Desktop\\focusforge\\infrastructure\\bin\\focusforge-infra.ts:14:1)",
         "...node internals, ts-node, ts-node..."
       ]
@@ -527,6 +542,35 @@
       ]
     }
   ],
+  "/FocusForgeStack/FocusForgeApi/Default/forge/OPTIONS/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "FocusForgeApiforgeOPTIONS2659B712"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...RootResource.addResource in aws-cdk-lib...",
+        "new FocusForgeStack (C:\\Users\\UMAR\\OneDrive\\Desktop\\focusforge\\infrastructure\\lib\\focusforge-stack.ts:219:36)",
+        "<anonymous> (C:\\Users\\UMAR\\OneDrive\\Desktop\\focusforge\\infrastructure\\bin\\focusforge-infra.ts:14:1)"
+      ]
+    }
+  ],
+  "/FocusForgeStack/FocusForgeApi/Default/forge/daily/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "FocusForgeApiforgedaily9F16D3C9"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...WrappedClass.addResource in aws-cdk-lib...",
+        "new FocusForgeStack (C:\\Users\\UMAR\\OneDrive\\Desktop\\focusforge\\infrastructure\\lib\\focusforge-stack.ts:222:46)",
+        "<anonymous> (C:\\Users\\UMAR\\OneDrive\\Desktop\\focusforge\\infrastructure\\bin\\focusforge-infra.ts:14:1)",
+        "...node internals, ts-node, ts-node..."
+      ]
+    }
+  ],
   "/FocusForgeStack/FocusForgeApi/Default/reports/OPTIONS/Resource": [
     {
       "type": "aws:cdk:logicalId",
@@ -536,7 +580,7 @@
       "type": "aws:cdk:creationStack",
       "data": [
         "...RootResource.addResource in aws-cdk-lib...",
-        "new FocusForgeStack (C:\\Users\\UMAR\\OneDrive\\Desktop\\focusforge\\infrastructure\\lib\\focusforge-stack.ts:219:38)",
+        "new FocusForgeStack (C:\\Users\\UMAR\\OneDrive\\Desktop\\focusforge\\infrastructure\\lib\\focusforge-stack.ts:231:38)",
         "<anonymous> (C:\\Users\\UMAR\\OneDrive\\Desktop\\focusforge\\infrastructure\\bin\\focusforge-infra.ts:14:1)"
       ]
     }
@@ -550,7 +594,7 @@
       "type": "aws:cdk:creationStack",
       "data": [
         "...WrappedClass.addResource in aws-cdk-lib...",
-        "new FocusForgeStack (C:\\Users\\UMAR\\OneDrive\\Desktop\\focusforge\\infrastructure\\lib\\focusforge-stack.ts:222:50)",
+        "new FocusForgeStack (C:\\Users\\UMAR\\OneDrive\\Desktop\\focusforge\\infrastructure\\lib\\focusforge-stack.ts:234:50)",
         "<anonymous> (C:\\Users\\UMAR\\OneDrive\\Desktop\\focusforge\\infrastructure\\bin\\focusforge-infra.ts:14:1)",
         "...node internals, ts-node, ts-node..."
       ]
@@ -839,6 +883,65 @@
       ]
     }
   ],
+  "/FocusForgeStack/FocusForgeApi/Default/forge/daily/OPTIONS/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "FocusForgeApiforgedailyOPTIONS1D0D0520"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...WrappedClass.addResource in aws-cdk-lib...",
+        "new FocusForgeStack (C:\\Users\\UMAR\\OneDrive\\Desktop\\focusforge\\infrastructure\\lib\\focusforge-stack.ts:222:46)",
+        "<anonymous> (C:\\Users\\UMAR\\OneDrive\\Desktop\\focusforge\\infrastructure\\bin\\focusforge-infra.ts:14:1)"
+      ]
+    }
+  ],
+  "/FocusForgeStack/FocusForgeApi/Default/forge/daily/POST/ApiPermission.FocusForgeStackFocusForgeApiFBEF85AC.POST..forge.daily": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "FocusForgeApiforgedailyPOSTApiPermissionFocusForgeStackFocusForgeApiFBEF85ACPOSTforgedailyBF07B780"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...WrappedClass.addMethod in aws-cdk-lib...",
+        "new FocusForgeStack (C:\\Users\\UMAR\\OneDrive\\Desktop\\focusforge\\infrastructure\\lib\\focusforge-stack.ts:225:24)",
+        "<anonymous> (C:\\Users\\UMAR\\OneDrive\\Desktop\\focusforge\\infrastructure\\bin\\focusforge-infra.ts:14:1)",
+        "...node internals, ts-node..."
+      ]
+    }
+  ],
+  "/FocusForgeStack/FocusForgeApi/Default/forge/daily/POST/ApiPermission.Test.FocusForgeStackFocusForgeApiFBEF85AC.POST..forge.daily": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "FocusForgeApiforgedailyPOSTApiPermissionTestFocusForgeStackFocusForgeApiFBEF85ACPOSTforgedaily28275843"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...WrappedClass.addMethod in aws-cdk-lib...",
+        "new FocusForgeStack (C:\\Users\\UMAR\\OneDrive\\Desktop\\focusforge\\infrastructure\\lib\\focusforge-stack.ts:225:24)",
+        "<anonymous> (C:\\Users\\UMAR\\OneDrive\\Desktop\\focusforge\\infrastructure\\bin\\focusforge-infra.ts:14:1)",
+        "...node internals, ts-node..."
+      ]
+    }
+  ],
+  "/FocusForgeStack/FocusForgeApi/Default/forge/daily/POST/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "FocusForgeApiforgedailyPOSTE9D6EC53"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...WrappedClass.addMethod in aws-cdk-lib...",
+        "new FocusForgeStack (C:\\Users\\UMAR\\OneDrive\\Desktop\\focusforge\\infrastructure\\lib\\focusforge-stack.ts:225:24)",
+        "<anonymous> (C:\\Users\\UMAR\\OneDrive\\Desktop\\focusforge\\infrastructure\\bin\\focusforge-infra.ts:14:1)",
+        "...node internals, ts-node, ts-node..."
+      ]
+    }
+  ],
   "/FocusForgeStack/FocusForgeApi/Default/reports/daily/OPTIONS/Resource": [
     {
       "type": "aws:cdk:logicalId",
@@ -848,7 +951,7 @@
       "type": "aws:cdk:creationStack",
       "data": [
         "...WrappedClass.addResource in aws-cdk-lib...",
-        "new FocusForgeStack (C:\\Users\\UMAR\\OneDrive\\Desktop\\focusforge\\infrastructure\\lib\\focusforge-stack.ts:222:50)",
+        "new FocusForgeStack (C:\\Users\\UMAR\\OneDrive\\Desktop\\focusforge\\infrastructure\\lib\\focusforge-stack.ts:234:50)",
         "<anonymous> (C:\\Users\\UMAR\\OneDrive\\Desktop\\focusforge\\infrastructure\\bin\\focusforge-infra.ts:14:1)"
       ]
     }
@@ -862,7 +965,7 @@
       "type": "aws:cdk:creationStack",
       "data": [
         "...WrappedClass.addMethod in aws-cdk-lib...",
-        "new FocusForgeStack (C:\\Users\\UMAR\\OneDrive\\Desktop\\focusforge\\infrastructure\\lib\\focusforge-stack.ts:225:26)",
+        "new FocusForgeStack (C:\\Users\\UMAR\\OneDrive\\Desktop\\focusforge\\infrastructure\\lib\\focusforge-stack.ts:237:26)",
         "<anonymous> (C:\\Users\\UMAR\\OneDrive\\Desktop\\focusforge\\infrastructure\\bin\\focusforge-infra.ts:14:1)",
         "...node internals, ts-node..."
       ]
@@ -877,7 +980,7 @@
       "type": "aws:cdk:creationStack",
       "data": [
         "...WrappedClass.addMethod in aws-cdk-lib...",
-        "new FocusForgeStack (C:\\Users\\UMAR\\OneDrive\\Desktop\\focusforge\\infrastructure\\lib\\focusforge-stack.ts:225:26)",
+        "new FocusForgeStack (C:\\Users\\UMAR\\OneDrive\\Desktop\\focusforge\\infrastructure\\lib\\focusforge-stack.ts:237:26)",
         "<anonymous> (C:\\Users\\UMAR\\OneDrive\\Desktop\\focusforge\\infrastructure\\bin\\focusforge-infra.ts:14:1)",
         "...node internals, ts-node..."
       ]
@@ -892,7 +995,7 @@
       "type": "aws:cdk:creationStack",
       "data": [
         "...WrappedClass.addMethod in aws-cdk-lib...",
-        "new FocusForgeStack (C:\\Users\\UMAR\\OneDrive\\Desktop\\focusforge\\infrastructure\\lib\\focusforge-stack.ts:225:26)",
+        "new FocusForgeStack (C:\\Users\\UMAR\\OneDrive\\Desktop\\focusforge\\infrastructure\\lib\\focusforge-stack.ts:237:26)",
         "<anonymous> (C:\\Users\\UMAR\\OneDrive\\Desktop\\focusforge\\infrastructure\\bin\\focusforge-infra.ts:14:1)",
         "...node internals, ts-node, ts-node..."
       ]
@@ -907,7 +1010,7 @@
       "type": "aws:cdk:creationStack",
       "data": [
         "...WrappedClass.addResource in aws-cdk-lib...",
-        "new FocusForgeStack (C:\\Users\\UMAR\\OneDrive\\Desktop\\focusforge\\infrastructure\\lib\\focusforge-stack.ts:231:59)",
+        "new FocusForgeStack (C:\\Users\\UMAR\\OneDrive\\Desktop\\focusforge\\infrastructure\\lib\\focusforge-stack.ts:243:59)",
         "<anonymous> (C:\\Users\\UMAR\\OneDrive\\Desktop\\focusforge\\infrastructure\\bin\\focusforge-infra.ts:14:1)",
         "...node internals, ts-node, ts-node..."
       ]
@@ -1085,7 +1188,7 @@
       "type": "aws:cdk:creationStack",
       "data": [
         "...WrappedClass.addResource in aws-cdk-lib...",
-        "new FocusForgeStack (C:\\Users\\UMAR\\OneDrive\\Desktop\\focusforge\\infrastructure\\lib\\focusforge-stack.ts:231:59)",
+        "new FocusForgeStack (C:\\Users\\UMAR\\OneDrive\\Desktop\\focusforge\\infrastructure\\lib\\focusforge-stack.ts:243:59)",
         "<anonymous> (C:\\Users\\UMAR\\OneDrive\\Desktop\\focusforge\\infrastructure\\bin\\focusforge-infra.ts:14:1)"
       ]
     }
@@ -1099,7 +1202,7 @@
       "type": "aws:cdk:creationStack",
       "data": [
         "...WrappedClass.addMethod in aws-cdk-lib...",
-        "new FocusForgeStack (C:\\Users\\UMAR\\OneDrive\\Desktop\\focusforge\\infrastructure\\lib\\focusforge-stack.ts:234:30)",
+        "new FocusForgeStack (C:\\Users\\UMAR\\OneDrive\\Desktop\\focusforge\\infrastructure\\lib\\focusforge-stack.ts:246:30)",
         "<anonymous> (C:\\Users\\UMAR\\OneDrive\\Desktop\\focusforge\\infrastructure\\bin\\focusforge-infra.ts:14:1)",
         "...node internals, ts-node..."
       ]
@@ -1114,7 +1217,7 @@
       "type": "aws:cdk:creationStack",
       "data": [
         "...WrappedClass.addMethod in aws-cdk-lib...",
-        "new FocusForgeStack (C:\\Users\\UMAR\\OneDrive\\Desktop\\focusforge\\infrastructure\\lib\\focusforge-stack.ts:234:30)",
+        "new FocusForgeStack (C:\\Users\\UMAR\\OneDrive\\Desktop\\focusforge\\infrastructure\\lib\\focusforge-stack.ts:246:30)",
         "<anonymous> (C:\\Users\\UMAR\\OneDrive\\Desktop\\focusforge\\infrastructure\\bin\\focusforge-infra.ts:14:1)",
         "...node internals, ts-node..."
       ]
@@ -1129,7 +1232,7 @@
       "type": "aws:cdk:creationStack",
       "data": [
         "...WrappedClass.addMethod in aws-cdk-lib...",
-        "new FocusForgeStack (C:\\Users\\UMAR\\OneDrive\\Desktop\\focusforge\\infrastructure\\lib\\focusforge-stack.ts:234:30)",
+        "new FocusForgeStack (C:\\Users\\UMAR\\OneDrive\\Desktop\\focusforge\\infrastructure\\lib\\focusforge-stack.ts:246:30)",
         "<anonymous> (C:\\Users\\UMAR\\OneDrive\\Desktop\\focusforge\\infrastructure\\bin\\focusforge-infra.ts:14:1)",
         "...node internals, ts-node, ts-node..."
       ]

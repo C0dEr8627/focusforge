@@ -8,6 +8,35 @@
       content="FocusForge turns raw tasks into adaptive daily focus plans."
     />
     <title>FocusForge</title>
+    <link rel="icon" type="image/png" href="/logo.png" />
+    <!--
+      Anti-flash theme script: runs synchronously before any CSS or React
+      renders. Reads the saved preference (or system preference) and applies
+      the correct class to <html> immediately.
+    -->
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem("focusforge-theme");
+          if (saved === "light") {
+            document.documentElement.classList.add("light-theme");
+          } else if (saved === "dark") {
+            document.documentElement.classList.add("dark");
+          } else {
+            // No saved preference — use system preference
+            var prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+            if (prefersDark) {
+              document.documentElement.classList.add("dark");
+            } else {
+              document.documentElement.classList.add("light-theme");
+            }
+          }
+        } catch (e) {
+          // Fallback: dark is the default FocusForge identity
+          document.documentElement.classList.add("dark");
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
